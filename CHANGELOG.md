@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-25
 
-First build, awaiting JR verification before tag/release.
+First release.
 
 - blockdiag `.diag` to SVG in 100% Rattle: single static-pie binary,
   zero runtime dependencies (no Python/Pillow/fonts/Graphviz).

@@ -8,7 +8,7 @@ Upstream blockdiag was not installed on the build machine, so that
 column is "not measured" — never estimated.
 
 Measured 25 Dec 2026 on the build machine, `--proved --release`
-binary (638,096 bytes, static-pie):
+binary (667,144 bytes, static-pie):
 
 | Input | rattle-blockdiag median | SVG size | blockdiag |
 |---|---|---|---|
