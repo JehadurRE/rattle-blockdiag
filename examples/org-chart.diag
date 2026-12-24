@@ -1,0 +1,9 @@
+blockdiag {
+  orientation = portrait;
+  CEO -> Eng [label = "Engineering"];
+  CEO -> Sales;
+  CEO -> Ops;
+  Eng -> Frontend;
+  Eng -> Backend;
+  Ops -> Support;
+}

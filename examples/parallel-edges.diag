@@ -1,0 +1,5 @@
+blockdiag {
+  A -> B [label = "request"];
+  A -> B [label = "retry", style = dashed];
+  B -> A [label = "response", color = "#16a34a"];
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="524.9" height="110.3" viewBox="0 0 524.9 110.3" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="524.9" height="110.3" fill="#ffffff" />
+<path d="M 118 43.1 L 206 43.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,43.1 195,48.1 195,38.1" fill="#5b7fa6" />
+<path d="M 206 67.1 L 118 67.1" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="118,67.1 129,62.1 129,72.1" fill="#16a34a" />
+<path d="M 294 55.1 L 382 55.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" /><polygon points="382,55.1 371,60.1 371,50.1" fill="#5b7fa6" />
+<title>Client</title><rect x="30" y="34.1" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="57.7" font-size="13" fill="#1c2733" text-anchor="middle">Client</text>
+<title>Server</title><rect x="206" y="34.1" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="57.7" font-size="13" fill="#1c2733" text-anchor="middle">Server</text>
+<title>Database</title><ellipse cx="438.5" cy="55.1" rx="56.5" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="438.5" y="57.7" font-size="13" fill="#1c2733" text-anchor="middle">Database</text>
+<rect x="106.5" y="31.6" width="111" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="45.5" font-size="12" fill="#1c2733" text-anchor="middle">GET /index.html</text>
+<rect x="134" y="55.6" width="56.1" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="69.5" font-size="12" fill="#1c2733" text-anchor="middle">200 OK</text>
+<rect x="281.2" y="36.1" width="113.7" height="38" rx="19" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="338" y="50" font-size="12" fill="#1c2733" text-anchor="middle">SELECT * FROM</text><text x="338" y="65" font-size="12" fill="#1c2733" text-anchor="middle">pages</text>
+</svg>

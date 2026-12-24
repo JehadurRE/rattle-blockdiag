@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.4" height="250" viewBox="0 0 540.4 250" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="540.4" height="250" fill="#ffffff" />
+<rect x="214.4" y="30" width="296" height="190" rx="14" fill="#eef3f9" stroke="#7d94ad" stroke-width="1.6" /><text x="362.4" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Services</text>
+<path d="M 142.4 138 L 186.4 138 L 186.4 93 L 230.4 93" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="230.4,93 219.4,98 219.4,88" fill="#5b7fa6" />
+<path d="M 142.4 138 L 186.4 138 L 186.4 183 L 230.4 183" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="230.4,183 219.4,188 219.4,178" fill="#5b7fa6" />
+<path d="M 142.4 138 L 406.4 138" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="406.4,138 395.4,143 395.4,133" fill="#5b7fa6" />
+<path d="M 318.4 183 L 362.4 183 L 362.4 138 L 406.4 138" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="406.4,138 395.4,143 395.4,133" fill="#5b7fa6" />
+<title>API gateway</title><rect x="30" y="117" width="112.4" height="42" rx="12" fill="#dbeafe" stroke="#7d94ad" stroke-width="1.6" /><text x="86.2" y="140.5" font-size="13" fill="#1c2733" text-anchor="middle">API gateway</text>
+<title>Auth</title><rect x="230.4" y="72" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="274.4" y="95.5" font-size="13" fill="#1c2733" text-anchor="middle">Auth</text>
+<title>Orders</title><rect x="230.4" y="162" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="274.4" y="185.5" font-size="13" fill="#1c2733" text-anchor="middle">Orders</text>
+<title>Billing</title><rect x="406.4" y="117" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="450.4" y="140.5" font-size="13" fill="#1c2733" text-anchor="middle">Billing</text>
+<rect x="335.6" y="149" width="53.7" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="362.4" y="162.8" font-size="12" fill="#1c2733" text-anchor="middle">charge</text>
+</svg>

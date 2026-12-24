@@ -1,0 +1,7 @@
+blockdiag {
+  A [style = dashed, label = "Dashed"];
+  B [style = dotted, label = "Dotted"];
+  C [style = rounded, label = "Rounded"];
+  A -> B [style = dashed];
+  B -> C [style = dotted];
+}

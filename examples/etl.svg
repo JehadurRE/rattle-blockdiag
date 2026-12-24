@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="908.6" height="192" viewBox="0 0 908.6 192" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="908.6" height="192" fill="#ffffff" />
+<path d="M 311.7 96 L 399.7 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="399.7,96 388.7,101 388.7,91" fill="#5b7fa6" />
+<path d="M 492.1 96 L 536.1 96 L 536.1 51 L 580.1 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="580.1,51 569.1,56 569.1,46" fill="#5b7fa6" />
+<path d="M 668.1 51 L 712.1 51 L 712.1 96 L 756.1 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="756.1,96 745.1,101 745.1,91" fill="#5b7fa6" />
+<path d="M 135.7 96 L 223.7 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="223.7,96 212.7,101 212.7,91" fill="#5b7fa6" />
+<path d="M 492.1 96 L 536.1 96 L 536.1 141 L 580.1 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.5 4" /><polygon points="580.1,141 569.1,146 569.1,136" fill="#5b7fa6" />
+<title>Sources</title><ellipse cx="82.8" cy="96" rx="52.8" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="82.8" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Sources</text>
+<title>Extract</title><rect x="223.7" y="75" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="267.7" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Extract</text>
+<title>Transform</title><rect x="399.7" y="75" width="92.4" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="445.9" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Transform</text>
+<title>Load</title><rect x="580.1" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="624.1" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Load</text>
+<title>Warehouse</title><ellipse cx="817.3" cy="96" rx="61.3" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="817.3" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Warehouse</text>
+<title>Quality</title><rect x="580.1" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="624.1" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">Quality</text>
+<rect x="507.9" y="107" width="56.3" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="536.1" y="120.8" font-size="12" fill="#1c2733" text-anchor="middle">checks</text>
+</svg>

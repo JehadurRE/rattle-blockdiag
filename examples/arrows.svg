@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="324" height="552" viewBox="0 0 324 552" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="324" height="552" fill="#ffffff" />
+<path d="M 118 51 L 206 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,51 195,56 195,46" fill="#5b7fa6" />
+<path d="M 118 141 L 206 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="118,141 129,136 129,146" fill="#5b7fa6" />
+<path d="M 118 231 L 206 231" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,231 195,236 195,226" fill="#5b7fa6" /><polygon points="118,231 129,226 129,236" fill="#5b7fa6" />
+<path d="M 118 321 L 206 321" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 118 411 L 206 411" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.5 4" /><polygon points="206,411 195,416 195,406" fill="#5b7fa6" />
+<path d="M 118 501 L 206 501" fill="none" stroke="#5b7fa6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,501 195,506 195,496" fill="#5b7fa6" />
+<title>A</title><rect x="30" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="206" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<title>C</title><rect x="30" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">C</text>
+<title>D</title><rect x="206" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">D</text>
+<title>E</title><rect x="30" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">E</text>
+<title>F</title><rect x="206" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">F</text>
+<title>G</title><rect x="30" y="300" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="323.5" font-size="13" fill="#1c2733" text-anchor="middle">G</text>
+<title>H</title><rect x="206" y="300" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="323.5" font-size="13" fill="#1c2733" text-anchor="middle">H</text>
+<title>I</title><rect x="30" y="390" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="413.5" font-size="13" fill="#1c2733" text-anchor="middle">I</text>
+<title>J</title><rect x="206" y="390" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="413.5" font-size="13" fill="#1c2733" text-anchor="middle">J</text>
+<title>K</title><rect x="30" y="480" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="503.5" font-size="13" fill="#1c2733" text-anchor="middle">K</text>
+<title>L</title><rect x="206" y="480" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="503.5" font-size="13" fill="#1c2733" text-anchor="middle">L</text>
+<rect x="132.6" y="39.5" width="58.7" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="53.3" font-size="12" fill="#1c2733" text-anchor="middle">forward</text>
+<rect x="140.6" y="129.5" width="42.9" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="143.3" font-size="12" fill="#1c2733" text-anchor="middle">back</text>
+<rect x="141.9" y="219.5" width="40.2" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="233.3" font-size="12" fill="#1c2733" text-anchor="middle">both</text>
+<rect x="140.6" y="309.5" width="42.9" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="323.3" font-size="12" fill="#1c2733" text-anchor="middle">none</text>
+<rect x="136.5" y="399.5" width="51" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="413.3" font-size="12" fill="#1c2733" text-anchor="middle">dotted</text>
+<rect x="139.8" y="489.5" width="44.3" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="503.3" font-size="12" fill="#1c2733" text-anchor="middle">thick</text>
+</svg>

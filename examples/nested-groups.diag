@@ -1,0 +1,26 @@
+blockdiag {
+  group {
+    label = "Platform";
+    color = "#f8fafc";
+    group {
+      label = "Compute";
+      color = "#eff6ff";
+      Worker1 [label = "Worker 1"];
+      Worker2 [label = "Worker 2"];
+      Queue [label = "Job queue", shape = roundedbox];
+      Queue -> Worker1;
+      Queue -> Worker2;
+    }
+    group {
+      label = "Storage";
+      color = "#fff7ed";
+      Primary [label = "Primary DB", shape = ellipse];
+      Replica [label = "Replica", shape = ellipse];
+      Primary -> Replica [label = "replicate", style = dashed];
+    }
+    Worker1 -> Primary;
+    Worker2 -> Primary;
+  }
+  Client [shape = actor, label = "Client"];
+  Client -> Queue [label = "submit"];
+}

@@ -1,0 +1,5 @@
+blockdiag {
+  A -> B [dir = back, label = "back"];
+  C -> D [dir = both, label = "both"];
+  E -> F [dir = none, label = "none"];
+}

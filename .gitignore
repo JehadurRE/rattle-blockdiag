@@ -1,0 +1,5 @@
+/build/
+/rattle-blockdiag
+benchmarks/small.diag
+benchmarks/medium.diag
+benchmarks/large.diag

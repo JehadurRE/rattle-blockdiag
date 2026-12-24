@@ -1,0 +1,8 @@
+blockdiag {
+  node_width = 160;
+  node_height = 56;
+  span_width = 90;
+  span_height = 56;
+  A -> B -> C;
+  B -> D;
+}

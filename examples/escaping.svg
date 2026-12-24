@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="399.6" height="102" viewBox="0 0 399.6 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="399.6" height="102" fill="#ffffff" />
+<path d="M 193.6 51 L 281.6 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="281.6,51 270.6,56 270.6,46" fill="#5b7fa6" />
+<title>a &lt; b &amp; c &gt; d &quot;quoted&quot;</title><rect x="30" y="30" width="163.6" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="111.8" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">a &lt; b &amp; c &gt; d &quot;quoted&quot;</text>
+<title>B</title><rect x="281.6" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="325.6" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<rect x="194.4" y="39.5" width="86.6" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="237.6" y="53.3" font-size="12" fill="#1c2733" text-anchor="middle">&lt;tag&gt; &amp; stuff</text>
+</svg>

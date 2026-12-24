@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="525.9" height="102" viewBox="0 0 525.9 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="525.9" height="102" fill="#ffffff" />
+<path d="M 129.2 51 L 217.2 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="217.2,51 206.2,56 206.2,46" fill="#5b7fa6" />
+<path d="M 314 51 L 402 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="402,51 391,56 391,46" fill="#5b7fa6" />
+<title>Web Server</title><rect x="30" y="30" width="99.2" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="79.6" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Web Server</text>
+<title>App Server</title><rect x="217.2" y="30" width="96.8" height="42" rx="4" fill="#dbeafe" stroke="#7d94ad" stroke-width="1.6" /><text x="265.6" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">App Server</text>
+<title>Data Store</title><rect x="402" y="30" width="94" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="449" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Data Store</text>
+</svg>

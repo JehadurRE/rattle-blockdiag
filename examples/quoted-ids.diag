@@ -1,0 +1,4 @@
+blockdiag {
+  "Web Server" -> "App Server" -> "Data Store";
+  "App Server" [color = "#dbeafe"];
+}

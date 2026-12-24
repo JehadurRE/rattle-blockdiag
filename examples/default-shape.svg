@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="102" viewBox="0 0 500 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="500" height="102" fill="#ffffff" />
+<path d="M 118 51 L 206 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,51 195,56 195,46" fill="#5b7fa6" />
+<path d="M 294 51 L 382 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="382,51 371,56 371,46" fill="#5b7fa6" />
+<title>One</title><rect x="30" y="30" width="88" height="42" rx="12" fill="#e0f2fe" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">One</text>
+<title>Two</title><rect x="206" y="30" width="88" height="42" rx="12" fill="#e0f2fe" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Two</text>
+<title>Three</title><rect x="382" y="30" width="88" height="42" rx="12" fill="#e0f2fe" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Three</text>
+</svg>

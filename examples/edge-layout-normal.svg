@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="282" viewBox="0 0 500 282" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="500" height="282" fill="#ffffff" />
+<path d="M 115.1 120 L 208.9 72" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="208.9,72 201.4,81.5 196.9,72.6" fill="#5b7fa6" />
+<path d="M 118 141 L 206 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,141 195,146 195,136" fill="#5b7fa6" />
+<path d="M 115.1 162 L 208.9 210" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="208.9,210 196.9,209.4 201.4,200.5" fill="#5b7fa6" />
+<path d="M 291.1 72 L 384.9 120" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="384.9,120 372.9,119.4 377.4,110.5" fill="#5b7fa6" />
+<path d="M 294 141 L 382 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="382,141 371,146 371,136" fill="#5b7fa6" />
+<path d="M 291.1 210 L 384.9 162" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="384.9,162 377.4,171.5 372.9,162.6" fill="#5b7fa6" />
+<title>A</title><rect x="30" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="206" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<title>C</title><rect x="206" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">C</text>
+<title>D</title><rect x="206" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">D</text>
+<title>E</title><rect x="382" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">E</text>
+</svg>

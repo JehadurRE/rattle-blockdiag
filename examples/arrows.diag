@@ -1,0 +1,8 @@
+blockdiag {
+  A -> B [label = "forward"];
+  C <- D [label = "back"];
+  E <-> F [label = "both"];
+  G -- H [label = "none"];
+  I ..> J [label = "dotted"];
+  K => L [label = "thick"];
+}

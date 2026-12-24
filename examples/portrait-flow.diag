@@ -1,0 +1,13 @@
+blockdiag {
+  orientation = portrait;
+  Start [shape = beginpoint, label = "Start"];
+  Check [shape = diamond, label = "Valid input?"];
+  Save [label = "Save record", shape = roundedbox, color = lightgreen];
+  Error [label = "Show error", shape = note, color = "#fee2e2"];
+  End [shape = endpoint, label = "Done"];
+  Start -> Check;
+  Check -> Save [label = "yes"];
+  Check -> Error [label = "no"];
+  Error -> Check [folded];
+  Save -> End;
+}

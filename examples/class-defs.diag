@@ -1,0 +1,7 @@
+blockdiag {
+  class hot [color = "#fecaca", shape = roundedbox];
+  class cold [color = "#dbeafe", shape = ellipse];
+  A [class = hot, label = "Hot path"];
+  B [class = cold, label = "Cold store"];
+  A -> B;
+}

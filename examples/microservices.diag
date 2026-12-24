@@ -1,0 +1,13 @@
+blockdiag {
+  Gateway [label = "API gateway", shape = roundedbox, color = "#dbeafe"];
+  group {
+    label = "Services";
+    Auth [label = "Auth"];
+    Orders [label = "Orders"];
+    Billing [label = "Billing"];
+  }
+  Gateway -> Auth;
+  Gateway -> Orders;
+  Gateway -> Billing;
+  Orders -> Billing [label = "charge"];
+}

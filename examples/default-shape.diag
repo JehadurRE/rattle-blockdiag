@@ -1,0 +1,5 @@
+blockdiag {
+  default_shape = roundedbox;
+  default_node_color = "#e0f2fe";
+  One -> Two -> Three;
+}

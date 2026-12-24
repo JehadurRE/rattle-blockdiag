@@ -1,0 +1,5 @@
+blockdiag {
+  Web1, Web2 -> LB [label = "balance"];
+  LB [label = "Load balancer", shape = diamond];
+  LB -> App1, App2;
+}

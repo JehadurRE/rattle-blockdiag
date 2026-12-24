@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="354.4" height="110.3" viewBox="0 0 354.4 110.3" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="354.4" height="110.3" fill="#ffffff" />
+<path d="M 118 55.1 L 206 55.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,55.1 195,60.1 195,50.1" fill="#5b7fa6" />
+<title>Hot path</title><rect x="30" y="34.1" width="88" height="42" rx="12" fill="#fecaca" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="57.7" font-size="13" fill="#1c2733" text-anchor="middle">Hot path</text>
+<title>Cold store</title><ellipse cx="265.2" cy="55.1" rx="59.2" ry="25.1" fill="#dbeafe" stroke="#7d94ad" stroke-width="1.6" /><text x="265.2" y="57.7" font-size="13" fill="#1c2733" text-anchor="middle">Cold store</text>
+</svg>

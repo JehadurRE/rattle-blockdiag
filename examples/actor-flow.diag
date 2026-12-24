@@ -1,0 +1,7 @@
+blockdiag {
+  User [shape = actor, label = "User"];
+  Admin [shape = actor, label = "Admin"];
+  System [label = "System", shape = roundedbox];
+  User -> System [label = "uses"];
+  Admin -> System [label = "manages"];
+}

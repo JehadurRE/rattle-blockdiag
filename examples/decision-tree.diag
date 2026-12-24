@@ -1,0 +1,11 @@
+blockdiag {
+  orientation = portrait;
+  Q1 [shape = diamond, label = "Raining?"];
+  Q2 [shape = diamond, label = "Have umbrella?"];
+  Walk [label = "Walk", shape = roundedbox, color = lightgreen];
+  Bus [label = "Take bus", shape = roundedbox];
+  Q1 -> Walk [label = "no"];
+  Q1 -> Q2 [label = "yes"];
+  Q2 -> Walk [label = "yes"];
+  Q2 -> Bus [label = "no"];
+}

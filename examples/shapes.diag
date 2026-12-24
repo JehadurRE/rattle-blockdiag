@@ -1,0 +1,23 @@
+blockdiag {
+  Box [shape = box];
+  Square [shape = square];
+  Rounded [shape = roundedbox];
+  Circle [shape = circle];
+  Ellipse [shape = ellipse];
+  Diamond [shape = diamond];
+  Note [shape = note, label = "A note"];
+  Mail [shape = mail, label = "Email"];
+  Cloud [shape = cloud];
+  Actor [shape = actor];
+  Begin [shape = beginpoint, label = "Begin"];
+  End [shape = endpoint, label = "End"];
+  Mini [shape = minidiamond, label = "Decision"];
+  Dots [shape = dots, label = "More"];
+  Box -> Square;
+  Rounded -> Circle;
+  Ellipse -> Diamond;
+  Note -> Mail;
+  Cloud -> Actor;
+  Begin -> End;
+  Mini -> Dots;
+}

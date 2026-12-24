@@ -1,0 +1,4 @@
+blockdiag {
+  background = "#fffbeb";
+  A [color = "#ffffff"] -> B [color = "#ffffff"];
+}

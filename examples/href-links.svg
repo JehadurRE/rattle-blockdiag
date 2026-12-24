@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="365.3" height="102" viewBox="0 0 365.3 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="365.3" height="102" fill="#ffffff" />
+<a href="https://example.com"><path d="M 151.5 51 L 239.5 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="239.5,51 228.5,56 228.5,46" fill="#5b7fa6" /></a>
+<a href="https://example.com/docs"><title>Documentation</title><rect x="30" y="30" width="121.5" height="42" rx="4" fill="#dbeafe" stroke="#7d94ad" stroke-width="1.6" /><text x="90.8" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Documentation</text></a>
+<a href="https://example.com/repo"><title>Repository</title><rect x="239.5" y="30" width="95.8" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="287.4" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Repository</text></a>
+<a href="https://example.com"><rect x="168.7" y="39.5" width="53.7" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="195.5" y="53.3" font-size="12" fill="#1c2733" text-anchor="middle">source</text></a>
+</svg>

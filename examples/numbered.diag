@@ -1,0 +1,6 @@
+blockdiag {
+  A [numbered = true, label = "Gather"];
+  B [numbered = true, label = "Process"];
+  C [numbered = true, label = "Publish"];
+  A -> B -> C;
+}

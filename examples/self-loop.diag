@@ -1,0 +1,6 @@
+blockdiag {
+  Retry [label = "Retry job", shape = roundedbox];
+  Done [label = "Done", shape = endpoint];
+  Retry -> Retry [label = "again"];
+  Retry -> Done [label = "ok"];
+}

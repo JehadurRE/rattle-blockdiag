@@ -1,0 +1,7 @@
+blockdiag {
+  Idle [shape = roundedbox] -> Running [label = "start"];
+  Running -> Paused [label = "pause"];
+  Paused -> Running [label = "resume"];
+  Running -> Done [label = "finish"];
+  Done [shape = endpoint, label = "Done"];
+}

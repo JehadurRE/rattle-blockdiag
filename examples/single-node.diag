@@ -1,0 +1,3 @@
+blockdiag {
+  Only [label = "Just one node", shape = roundedbox, color = "#dbeafe"];
+}

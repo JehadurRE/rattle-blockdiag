@@ -1,0 +1,8 @@
+blockdiag {
+  Sources [label = "Sources", shape = ellipse];
+  Extract -> Transform -> Load;
+  Warehouse [shape = ellipse, label = "Warehouse"];
+  Load -> Warehouse;
+  Sources -> Extract;
+  Transform -> Quality [label = "checks", style = dotted];
+}

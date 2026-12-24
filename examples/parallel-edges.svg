@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="324" height="102" viewBox="0 0 324 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="324" height="102" fill="#ffffff" />
+<path d="M 118 27 L 206 27" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,27 195,32 195,22" fill="#5b7fa6" />
+<path d="M 118 51 L 206 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" /><polygon points="206,51 195,56 195,46" fill="#5b7fa6" />
+<path d="M 206 75 L 118 75" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="118,75 129,70 129,80" fill="#16a34a" />
+<title>A</title><rect x="30" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="206" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<rect x="133.1" y="15.5" width="57.8" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="29.3" font-size="12" fill="#1c2733" text-anchor="middle">request</text>
+<rect x="141.2" y="39.5" width="41.7" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="53.3" font-size="12" fill="#1c2733" text-anchor="middle">retry</text>
+<rect x="128.4" y="63.5" width="67.1" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="77.3" font-size="12" fill="#1c2733" text-anchor="middle">response</text>
+</svg>

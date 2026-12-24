@@ -1,0 +1,2682 @@
+//! rattle-blockdiag: blockdiag (.diag) block diagrams -> SVG, in 100% Rattle.
+//! Zero dependencies: no Python, Pillow, fonts or Graphviz.
+//! Clean-room implementation from the public blockdiag language
+//! documentation. MIT license.
+
+#![dialect(Rust)]
+
+use std::io::{Read, Write};
+
+const VERSION: &str = "0.1.0";
+const USAGE: &str = "rattle-blockdiag 0.1.0 — blockdiag (.diag) block diagrams to SVG, in 100% Rattle
+
+USAGE:
+    rattle-blockdiag [OPTIONS] [input.diag|-]
+
+ARGS:
+    [input]            blockdiag source file; '-' (or no input) reads stdin.
+
+OPTIONS:
+    -o, --output <f>   Write SVG to <f> instead of stdout
+        --theme <t>    light (default) | dark | path to a theme file
+                       (key = #hex lines; keys: background, node, border,
+                       text, muted, edge, group, label-bg, accent)
+        --dark         Shortcut for --theme dark
+        --background <c>
+                       Override the canvas background color (#hex or name)
+        --check        Parse + layout only; print a JSON report (nodes,
+                       edges, groups, overlaps, clipped labels) for CI
+    -h, --help         Print this help
+    -v, --version      Print version
+
+EXAMPLES:
+    rattle-blockdiag diagram.diag -o diagram.svg
+    rattle-blockdiag diagram.diag --theme dark > diagram.svg
+    cat diagram.diag | rattle-blockdiag - > diagram.svg
+    rattle-blockdiag --check diagram.diag
+";
+
+// ---------- data model ----------
+
+#[derive(Clone)]
+struct Node {
+    id: String,
+    label: String,
+    shape: String, // "" = use diagram default
+    color: String,
+    textcolor: String,
+    style: String,
+    href: String,
+    numbered: bool,
+    width: f64,  // 0 = auto
+    height: f64, // 0 = auto
+    fontsize: f64, // 0 = diagram default
+    group: i64,  // innermost group index, -1 = none
+    order: usize,
+}
+
+#[derive(Clone)]
+struct Edge {
+    from: i64,
+    to: i64,
+    label: String,
+    color: String,
+    textcolor: String,
+    style: String,
+    href: String,
+    folded: bool,
+    dir: String,       // "" | forward | back | both | none
+    head_from: String, // none | normal | dot | curve
+    head_to: String,
+    thick: bool,
+    fontsize: f64,
+}
+
+#[derive(Clone)]
+struct Group {
+    id: String,
+    label: String,
+    color: String,
+    textcolor: String,
+    shape: String, // roundedbox (default) | box | line | none
+    style: String,
+    href: String,
+    parent: i64,
+}
+
+#[derive(Clone)]
+struct ClassDef {
+    name: String,
+    attrs: Vec<(String, String)>,
+}
+
+#[derive(Clone)]
+struct Diagram {
+    nodes: Vec<Node>,
+    edges: Vec<Edge>,
+    groups: Vec<Group>,
+    classes: Vec<ClassDef>,
+    warnings: Vec<String>,
+    orientation: String, // landscape | portrait
+    default_shape: String,
+    default_node_color: String,
+    default_linecolor: String,
+    default_textcolor: String,
+    default_fontsize: f64,
+    node_width: f64,
+    node_height: f64,
+    span_width: f64,
+    span_height: f64,
+    default_group_color: String,
+    edge_layout: String, // flowchart | normal
+    background: String,
+}
+
+impl Diagram {
+    fn new() -> Diagram {
+        Diagram {
+            nodes: Vec::new(),
+            edges: Vec::new(),
+            groups: Vec::new(),
+            classes: Vec::new(),
+            warnings: Vec::new(),
+            orientation: "landscape".to_string(),
+            default_shape: "box".to_string(),
+            default_node_color: String::new(),
+            default_linecolor: String::new(),
+            default_textcolor: String::new(),
+            default_fontsize: 13.0,
+            node_width: 0.0,
+            node_height: 0.0,
+            span_width: 88.0,
+            span_height: 48.0,
+            default_group_color: String::new(),
+            edge_layout: "flowchart".to_string(),
+            background: String::new(),
+        }
+    }
+    fn warn(&mut self, msg: String) {
+        if !self.warnings.contains(&msg) {
+            self.warnings.push(msg);
+        }
+    }
+    fn ensure_node(&mut self, id: &str, group: i64) -> i64 {
+        for (i, n) in self.nodes.iter_mut().enumerate() {
+            if n.id == id {
+                if n.group < 0 && group >= 0 {
+                    n.group = group;
+                }
+                return i as i64;
+            }
+        }
+        let order = self.nodes.len();
+        self.nodes.push(Node {
+            id: id.to_string(),
+            label: id.to_string(),
+            shape: String::new(),
+            color: String::new(),
+            textcolor: String::new(),
+            style: String::new(),
+            href: String::new(),
+            numbered: false,
+            width: 0.0,
+            height: 0.0,
+            fontsize: 0.0,
+            group,
+            order,
+        });
+        (self.nodes.len() - 1) as i64
+    }
+}
+
+struct PErr {
+    line: usize,
+    col: usize,
+    msg: String,
+}
+fn err(line: usize, col: usize, msg: String) -> PErr {
+    PErr { line, col, msg }
+}
+
+// ---------- text helpers (sister-project patterns) ----------
+
+fn esc(s: &str) -> String {
+    let mut o = String::new();
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            _ => o.push(c),
+        }
+    }
+    o
+}
+
+fn json_esc(s: &str) -> String {
+    let mut o = String::new();
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '\r' => o.push_str("\\r"),
+            '\t' => o.push_str("\\t"),
+            c if (c as u32) < 0x20 => o.push_str(&format!("\\u{:04x}", c as u32)),
+            _ => o.push(c),
+        }
+    }
+    o
+}
+
+fn fmt(x: f64) -> String {
+    let r = (x * 10.0).round() / 10.0;
+    if r == r.trunc() {
+        format!("{}", r as i64)
+    } else {
+        format!("{:.1}", r)
+    }
+}
+
+fn lower(s: &str) -> String {
+    s.to_lowercase()
+}
+
+/// Rough advance width of one char at font size 1.0 (sister-project metric).
+fn char_w(c: char) -> f64 {
+    let u = c as u32;
+    if u < 0x20 {
+        return 0.0;
+    }
+    if (0x300..=0x36f).contains(&u)
+        || u == 0x9bc
+        || (0x9be..=0x9c4).contains(&u)
+        || (0x9c7..=0x9c8).contains(&u)
+        || (0x9cb..=0x9cd).contains(&u)
+        || u == 0x9d7
+        || (0x200b..=0x200f).contains(&u)
+        || u == 0xfe0f
+    {
+        return 0.0;
+    }
+    match c {
+        ' ' => 0.30,
+        'i' | 'l' | 'j' | '|' | '!' | '.' | ',' | ':' | ';' | '\'' | 'f' | 't' | 'r' | '('
+        | ')' | '[' | ']' => 0.34,
+        'm' | 'w' | 'M' | 'W' => 0.86,
+        'A'..='Z' => 0.68,
+        '0'..='9' => 0.56,
+        '_' => 0.56,
+        _ => {
+            if (0x980..=0x9ff).contains(&u) {
+                0.66
+            } else if (0x4e00..=0x9fff).contains(&u)
+                || (0x3040..=0x30ff).contains(&u)
+                || (0xac00..=0xd7af).contains(&u)
+            {
+                1.0
+            } else if u >= 0x1f300 {
+                1.0
+            } else {
+                0.56
+            }
+        }
+    }
+}
+
+fn text_w(s: &str, fs: f64) -> f64 {
+    s.chars().map(char_w).sum::<f64>() * fs
+}
+
+/// Split a label on explicit newlines, then word-wrap each part to a
+/// pixel budget. Long single words are hard-split so nothing clips.
+fn wrap_label(label: &str, fs: f64, budget: f64) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for part in label.split('\n') {
+        let part = part.trim();
+        if part.is_empty() {
+            lines.push(String::new());
+            continue;
+        }
+        let mut cur = String::new();
+        for word in part.split_whitespace() {
+            // hard-split overlong words
+            let mut rest = word.to_string();
+            while text_w(&rest, fs) > budget && rest.chars().count() > 1 {
+                let mut take = String::new();
+                for c in rest.chars() {
+                    if text_w(&take, fs) + char_w(c) * fs > budget && !take.is_empty() {
+                        break;
+                    }
+                    take.push(c);
+                }
+                if !cur.is_empty() {
+                    lines.push(cur.clone());
+                    cur = String::new();
+                }
+                lines.push(take.clone());
+                rest = rest[take.len()..].to_string();
+            }
+            if cur.is_empty() {
+                cur = rest;
+            } else if text_w(&cur, fs) + text_w(" ", fs) + text_w(&rest, fs) <= budget {
+                cur.push(' ');
+                cur.push_str(&rest);
+            } else {
+                lines.push(cur.clone());
+                cur = rest;
+            }
+        }
+        if !cur.is_empty() || lines.is_empty() {
+            lines.push(cur);
+        }
+    }
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    lines
+}
+
+fn valid_color(s: &str) -> bool {
+    let t = s.trim();
+    if t.starts_with('#') {
+        return [4usize, 5, 7, 9].contains(&t.len())
+            && t[1..].chars().all(|c| c.is_ascii_hexdigit());
+    }
+    // CSS color names / keywords (letters only) pass through to SVG.
+    !t.is_empty() && t.len() <= 24 && t.chars().all(|c| c.is_ascii_alphabetic())
+}
+
+fn truthy(s: &str) -> bool {
+    matches!(lower(s.trim()).as_str(), "true" | "yes" | "1" | "on")
+}
+
+// ---------- tokenizer ----------
+
+#[derive(Clone)]
+struct Tok {
+    kind: String, // id | str | num | sym | arrow | color
+    text: String,
+    line: usize,
+    col: usize,
+}
+
+fn tokenize(src: &str) -> Result<Vec<Tok>, PErr> {
+    let chars: Vec<char> = src.chars().collect();
+    let mut toks: Vec<Tok> = Vec::new();
+    let mut i = 0usize;
+    let mut line = 1usize;
+    let mut col = 1usize;
+    let n = chars.len();
+    let mut adv = |i: &mut usize, line: &mut usize, col: &mut usize| {
+        if *i < n {
+            if chars[*i] == '\n' {
+                *line += 1;
+                *col = 1;
+            } else {
+                *col += 1;
+            }
+            *i += 1;
+        }
+    };
+    while i < n {
+        let c = chars[i];
+        let (tl, tc) = (line, col);
+        if c.is_whitespace() {
+            adv(&mut i, &mut line, &mut col);
+            continue;
+        }
+        // comments: // line, /* block */, # line (but #hex is a color)
+        if c == '/' && i + 1 < n && chars[i + 1] == '/' {
+            while i < n && chars[i] != '\n' {
+                adv(&mut i, &mut line, &mut col);
+            }
+            continue;
+        }
+        if c == '/' && i + 1 < n && chars[i + 1] == '*' {
+            adv(&mut i, &mut line, &mut col);
+            adv(&mut i, &mut line, &mut col);
+            let mut closed = false;
+            while i < n {
+                if chars[i] == '*' && i + 1 < n && chars[i + 1] == '/' {
+                    adv(&mut i, &mut line, &mut col);
+                    adv(&mut i, &mut line, &mut col);
+                    closed = true;
+                    break;
+                }
+                adv(&mut i, &mut line, &mut col);
+            }
+            if !closed {
+                return Err(err(tl, tc, "unterminated /* */ comment".to_string()));
+            }
+            continue;
+        }
+        if c == '#' {
+            // #rgb / #rrggbb color when followed by exactly 3/4/6/8 hex
+            // digits and a non-identifier boundary; otherwise a comment.
+            let mut j = i + 1;
+            while j < n && chars[j].is_ascii_hexdigit() {
+                j += 1;
+            }
+            let hexlen = j - i - 1;
+            let boundary = j >= n || !(chars[j].is_alphanumeric() || chars[j] == '_');
+            if [3usize, 4, 6, 8].contains(&hexlen) && boundary {
+                let text: String = chars[i..j].iter().collect();
+                for _ in i..j {
+                    adv(&mut i, &mut line, &mut col);
+                }
+                toks.push(Tok { kind: "color".to_string(), text, line: tl, col: tc });
+                continue;
+            }
+            while i < n && chars[i] != '\n' {
+                adv(&mut i, &mut line, &mut col);
+            }
+            continue;
+        }
+        if c == '"' || c == '\'' {
+            let quote = c;
+            adv(&mut i, &mut line, &mut col);
+            let mut s = String::new();
+            let mut closed = false;
+            while i < n {
+                let ch = chars[i];
+                if ch == quote {
+                    adv(&mut i, &mut line, &mut col);
+                    closed = true;
+                    break;
+                }
+                if ch == '\\' && i + 1 < n {
+                    let e = chars[i + 1];
+                    adv(&mut i, &mut line, &mut col);
+                    adv(&mut i, &mut line, &mut col);
+                    match e {
+                        'n' => s.push('\n'),
+                        't' => s.push('\t'),
+                        'r' => {}
+                        '\\' => s.push('\\'),
+                        '"' => s.push('"'),
+                        '\'' => s.push('\''),
+                        other => {
+                            s.push('\\');
+                            s.push(other);
+                        }
+                    }
+                    continue;
+                }
+                if ch == '\n' {
+                    return Err(err(tl, tc, "unterminated string".to_string()));
+                }
+                s.push(ch);
+                adv(&mut i, &mut line, &mut col);
+            }
+            if !closed {
+                return Err(err(tl, tc, "unterminated string".to_string()));
+            }
+            toks.push(Tok { kind: "str".to_string(), text: s, line: tl, col: tc });
+            continue;
+        }
+        // arrows: runs of < > - . = ~ that contain a body character
+        let arrow_start = (c == '<' && i + 1 < n && matches!(chars[i + 1], '-' | '.' | '=' | '~'))
+            || (c == '-' && i + 1 < n && matches!(chars[i + 1], '-' | '>' | '.' | '='))
+            || (c == '.' && i + 1 < n && chars[i + 1] == '.')
+            || (c == '=' && i + 1 < n && chars[i + 1] == '>')
+            || (c == '~' && i + 1 < n && matches!(chars[i + 1], '-' | '>' | '~'));
+        if arrow_start {
+            let mut s = String::new();
+            while i < n && matches!(chars[i], '<' | '>' | '-' | '.' | '=' | '~') {
+                s.push(chars[i]);
+                adv(&mut i, &mut line, &mut col);
+            }
+            toks.push(Tok { kind: "arrow".to_string(), text: s, line: tl, col: tc });
+            continue;
+        }
+        if "{}[]=;,:".contains(c) {
+            toks.push(Tok {
+                kind: "sym".to_string(),
+                text: c.to_string(),
+                line: tl,
+                col: tc,
+            });
+            adv(&mut i, &mut line, &mut col);
+            continue;
+        }
+        if c.is_ascii_digit()
+            || (c == '-' && i + 1 < n && chars[i + 1].is_ascii_digit())
+        {
+            let mut s = String::new();
+            if c == '-' {
+                s.push(c);
+                adv(&mut i, &mut line, &mut col);
+            }
+            while i < n && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                // stop a trailing dot that starts an arrow (..>)
+                if chars[i] == '.' && i + 1 < n && chars[i + 1] == '.' {
+                    break;
+                }
+                s.push(chars[i]);
+                adv(&mut i, &mut line, &mut col);
+            }
+            toks.push(Tok { kind: "num".to_string(), text: s, line: tl, col: tc });
+            continue;
+        }
+        if c.is_alphanumeric() || c == '_' {
+            let mut s = String::new();
+            while i < n && (chars[i].is_alphanumeric() || chars[i] == '_') {
+                s.push(chars[i]);
+                adv(&mut i, &mut line, &mut col);
+            }
+            toks.push(Tok { kind: "id".to_string(), text: s, line: tl, col: tc });
+            continue;
+        }
+        return Err(err(tl, tc, format!("unexpected character '{}'", c)));
+    }
+    Ok(toks)
+}
+
+/// Parse an arrow token into (head_from, head_to, dotted, thick).
+fn parse_arrow(a: &str) -> (String, String, bool, bool) {
+    let dotted = a.contains('.');
+    let thick = a.contains('=');
+    let head_from = if a.starts_with('<') {
+        "normal"
+    } else if a.starts_with('~') {
+        "curve"
+    } else {
+        "none"
+    };
+    let head_to = if a.contains('>') {
+        if a.contains('~') && !a.starts_with('~') {
+            "curve"
+        } else {
+            "normal"
+        }
+    } else {
+        "none"
+    };
+    (
+        head_from.to_string(),
+        head_to.to_string(),
+        dotted,
+        thick,
+    )
+}
+
+// ---------- parser ----------
+
+struct Parser {
+    toks: Vec<Tok>,
+    pos: usize,
+    d: Diagram,
+}
+
+type Attrs = Vec<(String, String)>;
+
+impl Parser {
+    fn peek(&self) -> Option<&Tok> {
+        self.toks.get(self.pos)
+    }
+    fn peek2(&self) -> Option<&Tok> {
+        self.toks.get(self.pos + 1)
+    }
+    fn next(&mut self) -> Option<Tok> {
+        let t = self.toks.get(self.pos).cloned();
+        if t.is_some() {
+            self.pos += 1;
+        }
+        t
+    }
+    fn at_sym(&self, s: &str) -> bool {
+        matches!(self.peek(), Some(t) if t.kind == "sym" && t.text == s)
+    }
+    fn at_id(&self, s: &str) -> bool {
+        matches!(self.peek(), Some(t) if t.kind == "id" && lower(&t.text) == s)
+    }
+    fn eat_sym(&mut self, s: &str) -> bool {
+        if self.at_sym(s) {
+            self.pos += 1;
+            true
+        } else {
+            false
+        }
+    }
+    fn here(&self) -> (usize, usize) {
+        match self.peek() {
+            Some(t) => (t.line, t.col),
+            None => match self.toks.last() {
+                Some(t) => (t.line, t.col + t.text.len()),
+                None => (1, 1),
+            },
+        }
+    }
+    fn expect_sym(&mut self, s: &str) -> Result<(), PErr> {
+        if self.eat_sym(s) {
+            Ok(())
+        } else {
+            let (l, c) = self.here();
+            Err(err(l, c, format!("expected '{}'", s)))
+        }
+    }
+
+    /// [key = value, key2, ...] — caller checked '['.
+    fn parse_attrs(&mut self) -> Result<Attrs, PErr> {
+        self.expect_sym("[")?;
+        let mut attrs: Attrs = Vec::new();
+        loop {
+            if self.eat_sym("]") {
+                break;
+            }
+            let key_tok = match self.next() {
+                Some(t) if t.kind == "id" || t.kind == "str" => t,
+                Some(t) => {
+                    return Err(err(
+                        t.line,
+                        t.col,
+                        format!("expected attribute name, got '{}'", t.text),
+                    ))
+                }
+                None => {
+                    let (l, c) = self.here();
+                    return Err(err(l, c, "unterminated attribute list".to_string()));
+                }
+            };
+            let key = lower(&key_tok.text);
+            let mut value = "true".to_string();
+            if self.eat_sym("=") || self.eat_sym(":") {
+                match self.next() {
+                    Some(t)
+                        if t.kind == "str"
+                            || t.kind == "id"
+                            || t.kind == "num"
+                            || t.kind == "color" =>
+                    {
+                        value = t.text.clone();
+                    }
+                    Some(t) => {
+                        return Err(err(
+                            t.line,
+                            t.col,
+                            format!("expected attribute value, got '{}'", t.text),
+                        ))
+                    }
+                    None => {
+                        let (l, c) = self.here();
+                        return Err(err(l, c, "unterminated attribute list".to_string()));
+                    }
+                }
+            }
+            attrs.push((key, value));
+            if self.eat_sym(",") || self.eat_sym(";") {
+                continue;
+            }
+            if self.at_sym("]") {
+                continue;
+            }
+            let (l, c) = self.here();
+            return Err(err(l, c, "expected ',' or ']' in attributes".to_string()));
+        }
+        Ok(attrs)
+    }
+
+    fn maybe_attrs(&mut self) -> Result<Attrs, PErr> {
+        if self.at_sym("[") {
+            self.parse_attrs()
+        } else {
+            Ok(Vec::new())
+        }
+    }
+}
+
+fn attr_get<'a>(attrs: &'a Attrs, key: &str) -> Option<&'a str> {
+    attrs.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+}
+
+const SHAPES: &[&str] = &[
+    "box", "square", "roundedbox", "circle", "ellipse", "diamond", "minidiamond", "note",
+    "mail", "cloud", "beginpoint", "endpoint", "dots", "actor", "textbox", "none",
+];
+
+fn normalize_shape(d: &mut Diagram, s: &str) -> String {
+    let v = lower(s.trim());
+    let v = match v.as_str() {
+        "rounded" | "roundbox" => "roundedbox".to_string(),
+        "rect" | "rectangle" => "box".to_string(),
+        "oval" => "ellipse".to_string(),
+        "text" => "textbox".to_string(),
+        other => other.to_string(),
+    };
+    if SHAPES.contains(&v.as_str()) {
+        v
+    } else {
+        d.warn(format!(
+            "warning: unknown shape '{}', drawing a box instead",
+            s
+        ));
+        "box".to_string()
+    }
+}
+
+fn apply_node_attrs(d: &mut Diagram, idx: i64, attrs: &Attrs) {
+    // class first, explicit attrs override
+    let mut merged: Attrs = Vec::new();
+    if let Some(cls) = attr_get(attrs, "class") {
+        let name = cls.to_string();
+        let mut found = false;
+        for c in &d.classes {
+            if c.name == name {
+                merged.extend(c.attrs.clone());
+                found = true;
+            }
+        }
+        if !found {
+            d.warn(format!("warning: unknown class '{}' ignored", name));
+        }
+    }
+    merged.extend(attrs.clone());
+    let mut shape_warn: Option<String> = None;
+    for (k, v) in &merged {
+        let n = &mut d.nodes[idx as usize];
+        match k.as_str() {
+            "label" => n.label = v.clone(),
+            "shape" => {
+                let lv = lower(v);
+                if SHAPES.contains(&lv.as_str())
+                    || ["rounded", "rect", "rectangle", "oval", "text"].contains(&lv.as_str())
+                {
+                    n.shape = lv;
+                } else {
+                    shape_warn = Some(v.clone());
+                    n.shape = "box".to_string();
+                }
+            }
+            "color" | "fillcolor" | "background" => {
+                if valid_color(v) {
+                    n.color = v.clone();
+                }
+            }
+            "textcolor" | "fontcolor" => {
+                if valid_color(v) {
+                    n.textcolor = v.clone();
+                }
+            }
+            "style" => n.style = lower(v),
+            "href" | "url" | "link" => n.href = v.clone(),
+            "numbered" => n.numbered = truthy(v),
+            "width" => n.width = v.parse::<f64>().unwrap_or(0.0).max(0.0),
+            "height" => n.height = v.parse::<f64>().unwrap_or(0.0).max(0.0),
+            "fontsize" => n.fontsize = v.parse::<f64>().unwrap_or(0.0).max(0.0),
+            "class" => {}
+            _ => {}
+        }
+    }
+    if let Some(s) = shape_warn {
+        d.warn(format!(
+            "warning: unknown shape '{}', drawing a box instead",
+            s
+        ));
+    }
+}
+
+fn apply_edge_attrs(d: &mut Diagram, idx: usize, attrs: &Attrs) {
+    for (k, v) in attrs {
+        let e = &mut d.edges[idx];
+        match k.as_str() {
+            "label" => e.label = v.clone(),
+            "color" | "linecolor" => {
+                if valid_color(v) {
+                    e.color = v.clone();
+                }
+            }
+            "textcolor" | "fontcolor" => {
+                if valid_color(v) {
+                    e.textcolor = v.clone();
+                }
+            }
+            "style" => e.style = lower(v),
+            "href" | "url" | "link" => e.href = v.clone(),
+            "folded" => e.folded = truthy(v),
+            "dir" => {
+                let lv = lower(v);
+                if ["forward", "back", "both", "none"].contains(&lv.as_str()) {
+                    e.dir = lv;
+                }
+            }
+            "hstyle" => {
+                // head style: normal | dot | curve (applies to drawn heads)
+                let lv = lower(v);
+                if ["normal", "dot", "curve"].contains(&lv.as_str()) {
+                    if e.head_from != "none" {
+                        e.head_from = lv.clone();
+                    }
+                    if e.head_to != "none" {
+                        e.head_to = lv;
+                    }
+                }
+            }
+            "fontsize" => e.fontsize = v.parse::<f64>().unwrap_or(0.0).max(0.0),
+            "thickness" | "penwidth" => {
+                if v.parse::<f64>().unwrap_or(0.0) > 2.0 {
+                    e.thick = true;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn apply_group_attrs(d: &mut Diagram, idx: i64, attrs: &Attrs) {
+    for (k, v) in attrs {
+        let g = &mut d.groups[idx as usize];
+        match k.as_str() {
+            "label" => g.label = v.clone(),
+            "color" | "fillcolor" | "background" => {
+                if valid_color(v) {
+                    g.color = v.clone();
+                }
+            }
+            "textcolor" | "fontcolor" => {
+                if valid_color(v) {
+                    g.textcolor = v.clone();
+                }
+            }
+            "shape" => g.shape = lower(v),
+            "style" => g.style = lower(v),
+            "href" | "url" | "link" => g.href = v.clone(),
+            _ => {}
+        }
+    }
+}
+
+/// Diagram-level (or group-level) `key = value;` assignment.
+fn apply_assignment(d: &mut Diagram, group: i64, key: &str, value: &str) {
+    let k = lower(key);
+    if group >= 0
+        && ["label", "color", "textcolor", "shape", "style", "href"].contains(&k.as_str())
+    {
+        apply_group_attrs(d, group, &vec![(k, value.to_string())]);
+        return;
+    }
+    match k.as_str() {
+        "orientation" => {
+            let v = lower(value);
+            if v == "portrait" || v == "landscape" {
+                d.orientation = v;
+            } else {
+                d.warn(format!("warning: unknown orientation '{}' ignored", value));
+            }
+        }
+        "default_shape" => d.default_shape = normalize_shape(d, value),
+        "default_node_color" => {
+            if valid_color(value) {
+                d.default_node_color = value.to_string();
+            }
+        }
+        "default_linecolor" | "linecolor" => {
+            if valid_color(value) {
+                d.default_linecolor = value.to_string();
+            }
+        }
+        "default_textcolor" | "textcolor" => {
+            if valid_color(value) {
+                d.default_textcolor = value.to_string();
+            }
+        }
+        "default_fontsize" | "fontsize" => {
+            let v = value.parse::<f64>().unwrap_or(0.0);
+            if v > 0.0 {
+                d.default_fontsize = v;
+            }
+        }
+        "node_width" => d.node_width = value.parse::<f64>().unwrap_or(0.0).max(0.0),
+        "node_height" => d.node_height = value.parse::<f64>().unwrap_or(0.0).max(0.0),
+        "span_width" => {
+            let v = value.parse::<f64>().unwrap_or(0.0);
+            if v > 0.0 {
+                d.span_width = v;
+            }
+        }
+        "span_height" => {
+            let v = value.parse::<f64>().unwrap_or(0.0);
+            if v > 0.0 {
+                d.span_height = v;
+            }
+        }
+        "default_group_color" => {
+            if valid_color(value) {
+                d.default_group_color = value.to_string();
+            }
+        }
+        "edge_layout" => {
+            let v = lower(value);
+            if v == "flowchart" || v == "normal" {
+                d.edge_layout = v;
+            } else {
+                d.warn(format!("warning: unknown edge_layout '{}' ignored", value));
+            }
+        }
+        "background" => {
+            if valid_color(value) {
+                d.background = value.to_string();
+            }
+        }
+        "label" if group < 0 => {
+            // diagram title: kept as a warning-free no-op in v0.1.0
+        }
+        _ => {
+            d.warn(format!(
+                "warning: unsupported diagram attribute '{}' ignored",
+                key
+            ));
+        }
+    }
+}
+
+impl Parser {
+    /// One node reference: id-or-string with optional [attrs]. Attrs are
+    /// returned unapplied: after the last node of a chain they belong to
+    /// the edge (A -> B [label = "x"]), elsewhere to the node.
+    fn parse_node_ref(&mut self, group: i64) -> Result<(i64, Attrs), PErr> {
+        let t = match self.next() {
+            Some(t) if t.kind == "id" || t.kind == "str" || t.kind == "num" => t,
+            Some(t) => {
+                return Err(err(
+                    t.line,
+                    t.col,
+                    format!("expected a node name, got '{}'", t.text),
+                ))
+            }
+            None => {
+                let (l, c) = self.here();
+                return Err(err(l, c, "expected a node name, got end of input".to_string()));
+            }
+        };
+        let idx = self.d.ensure_node(&t.text, group);
+        let attrs = self.maybe_attrs()?;
+        Ok((idx, attrs))
+    }
+
+    /// node (, node)* — a comma set on one side of an arrow.
+    fn parse_node_set(&mut self, group: i64) -> Result<Vec<(i64, Attrs)>, PErr> {
+        let mut set = vec![self.parse_node_ref(group)?];
+        while self.at_sym(",") {
+            // A comma only continues the set when a node name follows;
+            // otherwise it is a stray separator we reject below.
+            match self.peek2() {
+                Some(t) if t.kind == "id" || t.kind == "str" => {
+                    self.pos += 1;
+                    set.push(self.parse_node_ref(group)?);
+                }
+                _ => break,
+            }
+        }
+        Ok(set)
+    }
+
+    fn parse_chain(&mut self, group: i64) -> Result<(), PErr> {
+        let mut left = self.parse_node_set(group)?;
+        let mut edge_ids: Vec<usize> = Vec::new();
+        let mut last_edge_ids: Vec<usize> = Vec::new();
+        loop {
+            let arrow = match self.peek() {
+                Some(t) if t.kind == "arrow" => t.clone(),
+                _ => break,
+            };
+            // attrs on the left set belong to those nodes
+            for (idx, attrs) in &left {
+                if !attrs.is_empty() {
+                    let (idx, attrs) = (*idx, attrs.clone());
+                    apply_node_attrs(&mut self.d, idx, &attrs);
+                }
+            }
+            self.pos += 1;
+            let right = self.parse_node_set(group)?;
+            last_edge_ids = Vec::new();
+            let (hf, ht, dotted, thick) = parse_arrow(&arrow.text);
+            for &(a, _) in &left {
+                for &(b, _) in &right {
+                    self.d.edges.push(Edge {
+                        from: a,
+                        to: b,
+                        label: String::new(),
+                        color: String::new(),
+                        textcolor: String::new(),
+                        style: if dotted { "dotted".to_string() } else { String::new() },
+                        href: String::new(),
+                        folded: false,
+                        dir: String::new(),
+                        head_from: hf.clone(),
+                        head_to: ht.clone(),
+                        thick,
+                        fontsize: 0.0,
+                    });
+                    edge_ids.push(self.d.edges.len() - 1);
+                    last_edge_ids.push(self.d.edges.len() - 1);
+                }
+            }
+            left = right;
+        }
+        // Attrs on the final set (plus any trailing [attrs]): edge attrs
+        // for a chain, node attrs for a lone node statement.
+        let mut trailing = self.maybe_attrs()?;
+        for (idx, attrs) in &left {
+            let mut all = attrs.clone();
+            all.append(&mut trailing.clone());
+            if all.is_empty() {
+                continue;
+            }
+            if edge_ids.is_empty() {
+                apply_node_attrs(&mut self.d, *idx, &all);
+            } else {
+                for &ei in &last_edge_ids {
+                    apply_edge_attrs(&mut self.d, ei, &all);
+                }
+            }
+        }
+        let _ = &mut trailing;
+        Ok(())
+    }
+
+    fn parse_group(&mut self, parent: i64) -> Result<(), PErr> {
+        self.pos += 1; // 'group'
+        let mut id = String::new();
+        if let Some(t) = self.peek() {
+            if (t.kind == "id" || t.kind == "str") && !self.at_sym("{") {
+                // optional group id, unless the next token opens attrs/body
+                id = t.text.clone();
+                self.pos += 1;
+            }
+        }
+        let attrs = self.maybe_attrs()?;
+        self.expect_sym("{")?;
+        self.d.groups.push(Group {
+            id: id.clone(),
+            label: id.clone(),
+            color: String::new(),
+            textcolor: String::new(),
+            shape: "roundedbox".to_string(),
+            style: String::new(),
+            href: String::new(),
+            parent,
+        });
+        let gi = (self.d.groups.len() - 1) as i64;
+        if !attrs.is_empty() {
+            apply_group_attrs(&mut self.d, gi, &attrs);
+        }
+        self.parse_body(gi)?;
+        self.expect_sym("}")?;
+        Ok(())
+    }
+
+    fn parse_body(&mut self, group: i64) -> Result<(), PErr> {
+        loop {
+            let t = match self.peek() {
+                Some(t) => t.clone(),
+                None => break,
+            };
+            if t.kind == "sym" && t.text == "}" {
+                break;
+            }
+            if t.kind == "sym" && t.text == ";" {
+                self.pos += 1;
+                continue;
+            }
+            if self.at_id("group") {
+                self.parse_group(group)?;
+                continue;
+            }
+            if self.at_id("class") {
+                self.pos += 1;
+                let name = match self.next() {
+                    Some(t) if t.kind == "id" || t.kind == "str" => t.text,
+                    Some(t) => {
+                        return Err(err(t.line, t.col, "expected a class name".to_string()))
+                    }
+                    None => {
+                        let (l, c) = self.here();
+                        return Err(err(l, c, "expected a class name".to_string()));
+                    }
+                };
+                let attrs = self.maybe_attrs()?;
+                self.d.classes.push(ClassDef { name, attrs });
+                continue;
+            }
+            if self.at_id("plugin") {
+                self.pos += 1;
+                let name = match self.next() {
+                    Some(t) if t.kind == "id" || t.kind == "str" => t.text,
+                    _ => String::new(),
+                };
+                let _ = self.maybe_attrs()?;
+                self.d.warn(format!(
+                    "warning: plugin '{}' is not supported in v0.1.0, ignored",
+                    name
+                ));
+                continue;
+            }
+            // key = value; assignment (diagram or group attribute)
+            let is_assign = t.kind == "id"
+                && matches!(self.peek2(), Some(t2) if t2.kind == "sym" && t2.text == "=");
+            if is_assign {
+                let key = self.next().unwrap().text;
+                self.pos += 1; // '='
+                let value = match self.next() {
+                    Some(v)
+                        if v.kind == "str"
+                            || v.kind == "id"
+                            || v.kind == "num"
+                            || v.kind == "color" =>
+                    {
+                        v.text
+                    }
+                    Some(v) => {
+                        return Err(err(
+                            v.line,
+                            v.col,
+                            format!("expected a value after '{} =', got '{}'", key, v.text),
+                        ))
+                    }
+                    None => {
+                        let (l, c) = self.here();
+                        return Err(err(l, c, format!("expected a value after '{} ='", key)));
+                    }
+                };
+                apply_assignment(&mut self.d, group, &key, &value);
+                continue;
+            }
+            if t.kind == "id" || t.kind == "str" {
+                self.parse_chain(group)?;
+                continue;
+            }
+            return Err(err(
+                t.line,
+                t.col,
+                format!("unexpected '{}'", t.text),
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn parse(src: &str) -> Result<Diagram, PErr> {
+    let toks = tokenize(src)?;
+    if toks.is_empty() {
+        return Err(err(1, 1, "empty input (expected blockdiag { ... })".to_string()));
+    }
+    let mut p = Parser {
+        toks,
+        pos: 0,
+        d: Diagram::new(),
+    };
+    if p.at_id("blockdiag") || p.at_id("diagram") {
+        p.pos += 1;
+        // optional diagram name
+        if let Some(t) = p.peek() {
+            if t.kind == "id" || t.kind == "str" {
+                p.pos += 1;
+            }
+        }
+        p.expect_sym("{")?;
+        p.parse_body(-1)?;
+        p.expect_sym("}")?;
+        while p.eat_sym(";") {}
+        if let Some(t) = p.peek() {
+            return Err(err(
+                t.line,
+                t.col,
+                format!("unexpected '{}' after closing brace", t.text),
+            ));
+        }
+    } else {
+        // Lenient: bare statements without the blockdiag { } wrapper.
+        p.parse_body(-1)?;
+        if let Some(t) = p.peek() {
+            return Err(err(t.line, t.col, format!("unexpected '{}'", t.text)));
+        }
+    }
+    if p.d.nodes.is_empty() {
+        return Err(err(1, 1, "no nodes in diagram".to_string()));
+    }
+    Ok(p.d)
+}
+
+// ---------- layout ----------
+
+#[derive(Clone)]
+struct Rect {
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+}
+
+struct Layout {
+    rects: Vec<Rect>,          // per node
+    lines: Vec<Vec<String>>,   // wrapped label lines per node
+    group_rects: Vec<Rect>,    // per group (w=0 when empty)
+    width: f64,
+    height: f64,
+    min_x: f64,
+    min_y: f64,
+}
+
+fn node_fontsize(d: &Diagram, n: &Node) -> f64 {
+    if n.fontsize > 0.0 {
+        n.fontsize
+    } else {
+        d.default_fontsize
+    }
+}
+
+fn node_shape(d: &Diagram, n: &Node) -> String {
+    if n.shape.is_empty() {
+        d.default_shape.clone()
+    } else {
+        n.shape.clone()
+    }
+}
+
+fn side_label_shape(shape: &str) -> bool {
+    matches!(shape, "beginpoint" | "endpoint" | "minidiamond" | "dots")
+}
+
+fn layout(d: &Diagram) -> Layout {
+    let n = d.nodes.len();
+    // --- node sizes from wrapped labels ---
+    let mut lines: Vec<Vec<String>> = Vec::new();
+    let mut ws: Vec<f64> = vec![0.0; n];
+    let mut hs: Vec<f64> = vec![0.0; n];
+    for (i, node) in d.nodes.iter().enumerate() {
+        let fs = node_fontsize(d, node);
+        let shape = node_shape(d, node);
+        let budget = if node.width > 0.0 {
+            (node.width - 24.0).max(30.0)
+        } else if d.node_width > 0.0 {
+            (d.node_width - 24.0).max(30.0)
+        } else {
+            190.0
+        };
+        let ls = wrap_label(&node.label, fs, budget);
+        let longest = ls.iter().map(|l| text_w(l, fs)).fold(0.0f64, f64::max);
+        let line_h = fs * 1.25;
+        let mut w = longest + 30.0;
+        let mut h = ls.len() as f64 * line_h + 18.0;
+        if side_label_shape(&shape) {
+            w = longest + 52.0;
+            h = (ls.len() as f64 * line_h + 12.0).max(30.0);
+        }
+        match shape.as_str() {
+            "diamond" => {
+                w += 44.0;
+                h += 26.0;
+            }
+            "circle" | "square" => {
+                let s = w.max(h).max(52.0);
+                w = s;
+                h = s;
+            }
+            "ellipse" => {
+                w += 26.0;
+                h += 16.0;
+            }
+            "actor" => {
+                h += 46.0;
+                w = w.max(64.0);
+            }
+            "cloud" => {
+                w += 30.0;
+                h += 20.0;
+            }
+            _ => {}
+        }
+        if d.node_width > 0.0 {
+            w = w.max(d.node_width);
+        } else if shape != "actor" && !side_label_shape(&shape) {
+            w = w.max(88.0);
+        }
+        if d.node_height > 0.0 {
+            h = h.max(d.node_height);
+        } else {
+            h = h.max(42.0);
+        }
+        if shape == "circle" || shape == "square" {
+            let s = w.max(h);
+            w = s;
+            h = s;
+        }
+        if node.width > 0.0 {
+            w = node.width.max(longest + 16.0);
+        }
+        if node.height > 0.0 {
+            h = node.height.max(ls.len() as f64 * line_h + 10.0);
+        }
+        ws[i] = w;
+        hs[i] = h;
+        lines.push(ls);
+    }
+
+    // --- ranks: longest path over directed edges. DFS first marks
+    // back edges (feedback arrows) so cycles cannot inflate ranks. ---
+    let eff_dir = |e: &Edge| -> (i64, i64) {
+        if e.dir == "back" { (e.to, e.from) } else { (e.from, e.to) }
+    };
+    let mut back_edge: Vec<bool> = vec![false; d.edges.len()];
+    {
+        let mut color: Vec<i64> = vec![0; n]; // 0 white 1 gray 2 black
+        for start in 0..n {
+            if color[start] != 0 {
+                continue;
+            }
+            // iterative DFS: (node, next edge index to scan)
+            let mut stack: Vec<(usize, usize)> = vec![(start, 0)];
+            color[start] = 1;
+            while let Some(&(node, ei)) = stack.last() {
+                if ei >= d.edges.len() {
+                    color[node] = 2;
+                    stack.pop();
+                    continue;
+                }
+                stack.last_mut().unwrap().1 += 1;
+                let e = &d.edges[ei];
+                let (a, b) = eff_dir(e);
+                if a != node as i64 || a == b || b < 0 {
+                    continue;
+                }
+                match color[b as usize] {
+                    1 => back_edge[ei] = true,
+                    0 => {
+                        color[b as usize] = 1;
+                        stack.push((b as usize, 0));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let mut rank: Vec<i64> = vec![0; n];
+    for _ in 0..(n + 1) {
+        let mut changed = false;
+        for (ei, e) in d.edges.iter().enumerate() {
+            if back_edge[ei] {
+                continue;
+            }
+            let (a, b) = if e.dir == "back" {
+                (e.to, e.from)
+            } else {
+                (e.from, e.to)
+            };
+            if a == b || a < 0 || b < 0 {
+                continue;
+            }
+            let want = rank[a as usize] + 1;
+            if want > rank[b as usize] && want <= n as i64 {
+                rank[b as usize] = want;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    // compress ranks to 0..k
+    let mut uniq: Vec<i64> = rank.clone();
+    uniq.sort();
+    uniq.dedup();
+    for r in rank.iter_mut() {
+        *r = uniq.iter().position(|u| u == r).unwrap_or(0) as i64;
+    }
+    let nranks = uniq.len().max(1);
+
+    // group path key keeps group members contiguous within a rank
+    let group_path = |d: &Diagram, mut g: i64| -> String {
+        let mut parts: Vec<String> = Vec::new();
+        let mut guard = 0;
+        while g >= 0 && guard < 64 {
+            parts.push(format!("{:05}", g));
+            g = d.groups[g as usize].parent;
+            guard += 1;
+        }
+        parts.reverse();
+        parts.join("/")
+    };
+
+    // --- order within ranks: group-contiguous, then barycenter sweeps ---
+    let mut order: Vec<Vec<usize>> = vec![Vec::new(); nranks];
+    for i in 0..n {
+        order[rank[i] as usize].push(i);
+    }
+    for r in 0..nranks {
+        order[r].sort_by(|&a, &b| {
+            let ga = group_path(d, d.nodes[a].group);
+            let gb = group_path(d, d.nodes[b].group);
+            ga.cmp(&gb)
+                .then(d.nodes[a].order.cmp(&d.nodes[b].order))
+        });
+    }
+    let pos_in_rank = |order: &Vec<Vec<usize>>, node: usize| -> f64 {
+        for row in order {
+            if let Some(p) = row.iter().position(|&x| x == node) {
+                return p as f64;
+            }
+        }
+        0.0
+    };
+    for sweep in 0..4 {
+        let forward = sweep % 2 == 0;
+        let ranks_iter: Vec<usize> = if forward {
+            (0..nranks).collect()
+        } else {
+            (0..nranks).rev().collect()
+        };
+        for r in ranks_iter {
+            let cur = order.clone();
+            let mut keyed: Vec<(String, f64, usize, usize)> = order[r]
+                .iter()
+                .map(|&i| {
+                    let mut sum = 0.0;
+                    let mut cnt = 0.0;
+                    for e in &d.edges {
+                        let other = if e.from == i as i64 {
+                            e.to
+                        } else if e.to == i as i64 {
+                            e.from
+                        } else {
+                            -1
+                        };
+                        if other >= 0
+                            && other != i as i64
+                            && (rank[other as usize] - r as i64).abs() == 1
+                        {
+                            sum += pos_in_rank(&cur, other as usize);
+                            cnt += 1.0;
+                        }
+                    }
+                    let bary = if cnt > 0.0 {
+                        sum / cnt
+                    } else {
+                        pos_in_rank(&cur, i)
+                    };
+                    (group_path(d, d.nodes[i].group), bary, d.nodes[i].order, i)
+                })
+                .collect();
+            keyed.sort_by(|a, b| {
+                a.0.cmp(&b.0)
+                    .then(a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+                    .then(a.2.cmp(&b.2))
+            });
+            order[r] = keyed.iter().map(|k| k.3).collect();
+        }
+    }
+
+    // --- coordinates ---
+    let portrait = d.orientation == "portrait";
+    let mut rects: Vec<Rect> = (0..n)
+        .map(|_| Rect { x: 0.0, y: 0.0, w: 0.0, h: 0.0 })
+        .collect();
+    // main-axis (rank) extents and cross-axis stack extents
+    let mut rank_main: Vec<f64> = vec![0.0; nranks];
+    let mut rank_cross: Vec<f64> = vec![0.0; nranks];
+    for r in 0..nranks {
+        let mut cross = 0.0;
+        for (k, &i) in order[r].iter().enumerate() {
+            let (main, cr) = if portrait { (hs[i], ws[i]) } else { (ws[i], hs[i]) };
+            rank_main[r] = rank_main[r].max(main);
+            if k > 0 {
+                cross += if portrait { d.span_width } else { d.span_height };
+            }
+            cross += cr;
+        }
+        rank_cross[r] = cross;
+    }
+    let max_cross = rank_cross.iter().cloned().fold(0.0f64, f64::max);
+    let mut main_pos = 0.0;
+    for r in 0..nranks {
+        let mut cross_pos = (max_cross - rank_cross[r]) / 2.0;
+        for &i in &order[r] {
+            let (x, y) = if portrait {
+                (cross_pos, main_pos + (rank_main[r] - hs[i]) / 2.0)
+            } else {
+                (main_pos + (rank_main[r] - ws[i]) / 2.0, cross_pos)
+            };
+            rects[i] = Rect { x, y, w: ws[i], h: hs[i] };
+            cross_pos += (if portrait { ws[i] + d.span_width } else { hs[i] + d.span_height });
+        }
+        main_pos += rank_main[r]
+            + if portrait { d.span_height } else { d.span_width };
+    }
+
+    // --- group rects, deepest first; title strip inside the top edge
+    //     so the border never overlaps the group title (upstream #140) ---
+    let depth = |d: &Diagram, mut g: i64| -> usize {
+        let mut dep = 0;
+        while g >= 0 && dep < 64 {
+            dep += 1;
+            g = d.groups[g as usize].parent;
+        }
+        dep
+    };
+    let mut group_rects: Vec<Rect> = (0..d.groups.len())
+        .map(|_| Rect { x: 0.0, y: 0.0, w: 0.0, h: 0.0 })
+        .collect();
+    let mut gorder: Vec<usize> = (0..d.groups.len()).collect();
+    gorder.sort_by_key(|&g| std::cmp::Reverse(depth(d, g as i64)));
+    for &gi in &gorder {
+        let mut min_x = f64::MAX;
+        let mut min_y = f64::MAX;
+        let mut max_x = f64::MIN;
+        let mut max_y = f64::MIN;
+        let mut any = false;
+        for (i, node) in d.nodes.iter().enumerate() {
+            // node belongs if gi is on its group ancestor chain
+            let mut g = node.group;
+            let mut member = false;
+            let mut guard = 0;
+            while g >= 0 && guard < 64 {
+                if g == gi as i64 {
+                    member = true;
+                    break;
+                }
+                g = d.groups[g as usize].parent;
+                guard += 1;
+            }
+            if member {
+                any = true;
+                min_x = min_x.min(rects[i].x);
+                min_y = min_y.min(rects[i].y);
+                max_x = max_x.max(rects[i].x + rects[i].w);
+                max_y = max_y.max(rects[i].y + rects[i].h);
+            }
+        }
+        for (ci, cg) in d.groups.iter().enumerate() {
+            if cg.parent == gi as i64 && group_rects[ci].w > 0.0 {
+                any = true;
+                min_x = min_x.min(group_rects[ci].x);
+                min_y = min_y.min(group_rects[ci].y);
+                max_x = max_x.max(group_rects[ci].x + group_rects[ci].w);
+                max_y = max_y.max(group_rects[ci].y + group_rects[ci].h);
+            }
+        }
+        if any {
+            let pad = 16.0;
+            let title_h = if d.groups[gi].label.is_empty() { 0.0 } else { 26.0 };
+            group_rects[gi] = Rect {
+                x: min_x - pad,
+                y: min_y - pad - title_h,
+                w: (max_x - min_x) + pad * 2.0,
+                h: (max_y - min_y) + pad * 2.0 + title_h,
+            };
+        }
+    }
+
+    // --- canvas bounds (nodes + groups), shifted to a margin ---
+    let mut min_x = f64::MAX;
+    let mut min_y = f64::MAX;
+    let mut max_x = f64::MIN;
+    let mut max_y = f64::MIN;
+    for r in rects.iter().chain(group_rects.iter().filter(|g| g.w > 0.0)) {
+        min_x = min_x.min(r.x);
+        min_y = min_y.min(r.y);
+        max_x = max_x.max(r.x + r.w);
+        max_y = max_y.max(r.y + r.h);
+    }
+    if min_x == f64::MAX {
+        min_x = 0.0;
+        min_y = 0.0;
+        max_x = 100.0;
+        max_y = 60.0;
+    }
+    let margin = 30.0;
+    let self_loop = d.edges.iter().any(|e| e.from == e.to);
+    let top_extra = if self_loop { 46.0 } else { 0.0 };
+    let dx = margin - min_x;
+    let dy = margin + top_extra - min_y;
+    for r in rects.iter_mut().chain(group_rects.iter_mut()) {
+        if r.w > 0.0 {
+            r.x += dx;
+            r.y += dy;
+        }
+    }
+    Layout {
+        rects,
+        lines,
+        group_rects,
+        width: (max_x - min_x) + margin * 2.0,
+        height: (max_y - min_y) + margin * 2.0 + top_extra,
+        min_x: 0.0,
+        min_y: 0.0,
+    }
+}
+
+// ---------- edge routing ----------
+
+#[derive(Clone, Copy)]
+struct Pt {
+    x: f64,
+    y: f64,
+}
+
+fn center(r: &Rect) -> Pt {
+    Pt { x: r.x + r.w / 2.0, y: r.y + r.h / 2.0 }
+}
+
+fn simplify(pts: Vec<Pt>) -> Vec<Pt> {
+    let mut out: Vec<Pt> = Vec::new();
+    for p in pts {
+        if let Some(last) = out.last() {
+            if (last.x - p.x).abs() < 0.5 && (last.y - p.y).abs() < 0.5 {
+                continue;
+            }
+        }
+        out.push(p);
+        while out.len() >= 3 {
+            let a = out[out.len() - 3];
+            let b = out[out.len() - 2];
+            let c = out[out.len() - 1];
+            let collinear = ((a.x - b.x).abs() < 0.5 && (b.x - c.x).abs() < 0.5)
+                || ((a.y - b.y).abs() < 0.5 && (b.y - c.y).abs() < 0.5);
+            if collinear {
+                out.remove(out.len() - 2);
+            } else {
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// Orthogonal (flowchart) or straight (normal) route for one edge.
+/// `offset` separates parallel edges between the same pair.
+fn seg_hits_rect(a: Pt, b: Pt, r: &Rect) -> bool {
+    let pad = 4.0;
+    let (x0, x1) = (a.x.min(b.x), a.x.max(b.x));
+    let (y0, y1) = (a.y.min(b.y), a.y.max(b.y));
+    x0 < r.x + r.w - pad && x1 > r.x + pad && y0 < r.y + r.h - pad && y1 > r.y + pad
+        && ((a.x - b.x).abs() < 0.5 || (a.y - b.y).abs() < 0.5)
+}
+
+fn route(d: &Diagram, lay: &Layout, e: &Edge, offset: f64) -> Vec<Pt> {
+    let pts = route_inner(d, lay, e, offset);
+    if e.from == e.to {
+        return pts;
+    }
+    // If the route would cross an unrelated node, reroute around the
+    // outside (folded edges always take the outside channel).
+    let a = &lay.rects[e.from as usize];
+    let b = &lay.rects[e.to as usize];
+    let ca = center(a);
+    let cb = center(b);
+    let mut hit = e.folded;
+    let mut min_x = a.x.min(b.x);
+    let mut max_x = (a.x + a.w).max(b.x + b.w);
+    let mut min_y = a.y.min(b.y);
+    let mut max_y = (a.y + a.h).max(b.y + b.h);
+    for (i, r) in lay.rects.iter().enumerate() {
+        if i as i64 == e.from || i as i64 == e.to {
+            continue;
+        }
+        for w in pts.windows(2) {
+            if seg_hits_rect(w[0], w[1], r) {
+                hit = true;
+                min_x = min_x.min(r.x);
+                max_x = max_x.max(r.x + r.w);
+                min_y = min_y.min(r.y);
+                max_y = max_y.max(r.y + r.h);
+            }
+        }
+    }
+    if !hit {
+        return pts;
+    }
+    if d.orientation == "portrait" {
+        // exit toward the target row first, then travel in the side
+        // channel so the horizontal leg sits in the row gap
+        let up = cb.y < ca.y;
+        let exit_y = if up { a.y - 20.0 } else { a.y + a.h + 20.0 };
+        let start_y = if up { a.y } else { a.y + a.h };
+        if cb.x <= ca.x {
+            let chan = min_x - 30.0 - offset.abs();
+            simplify(vec![
+                Pt { x: ca.x, y: start_y },
+                Pt { x: ca.x, y: exit_y },
+                Pt { x: chan, y: exit_y },
+                Pt { x: chan, y: cb.y },
+                Pt { x: b.x, y: cb.y },
+            ])
+        } else {
+            let chan = max_x + 30.0 + offset.abs();
+            simplify(vec![
+                Pt { x: ca.x, y: start_y },
+                Pt { x: ca.x, y: exit_y },
+                Pt { x: chan, y: exit_y },
+                Pt { x: chan, y: cb.y },
+                Pt { x: b.x + b.w, y: cb.y },
+            ])
+        }
+    } else if cb.y >= ca.y {
+        let chan = max_y + 30.0 + offset.abs();
+        simplify(vec![
+            Pt { x: a.x + a.w, y: ca.y },
+            Pt { x: a.x + a.w + 20.0, y: ca.y },
+            Pt { x: a.x + a.w + 20.0, y: chan },
+            Pt { x: b.x + b.w + 20.0, y: chan },
+            Pt { x: b.x + b.w + 20.0, y: cb.y },
+            Pt { x: b.x + b.w, y: cb.y },
+        ])
+    } else {
+        let chan = min_y - 30.0 - offset.abs();
+        simplify(vec![
+            Pt { x: a.x + a.w, y: ca.y },
+            Pt { x: a.x + a.w + 20.0, y: ca.y },
+            Pt { x: a.x + a.w + 20.0, y: chan },
+            Pt { x: b.x + b.w + 20.0, y: chan },
+            Pt { x: b.x + b.w + 20.0, y: cb.y },
+            Pt { x: b.x + b.w, y: cb.y },
+        ])
+    }
+}
+
+fn route_inner(d: &Diagram, lay: &Layout, e: &Edge, offset: f64) -> Vec<Pt> {
+    let a = &lay.rects[e.from as usize];
+    let b = &lay.rects[e.to as usize];
+    let ca = center(a);
+    let cb = center(b);
+    if e.from == e.to {
+        // self loop above the node
+        let x1 = ca.x - a.w * 0.22;
+        let x2 = ca.x + a.w * 0.22;
+        let top = a.y - 38.0 - offset.abs();
+        return vec![
+            Pt { x: x1, y: a.y },
+            Pt { x: x1, y: top },
+            Pt { x: x2, y: top },
+            Pt { x: x2, y: a.y },
+        ];
+    }
+    let portrait = d.orientation == "portrait";
+    if d.edge_layout == "normal" && !e.folded {
+        // straight center-to-center, trimmed to the rect borders
+        let trim = |r: &Rect, from: Pt, to: Pt| -> Pt {
+            let dx = to.x - from.x;
+            let dy = to.y - from.y;
+            let mut t = 1.0f64;
+            if dx.abs() > 0.001 {
+                t = t.min((r.w / 2.0) / dx.abs());
+            }
+            if dy.abs() > 0.001 {
+                t = t.min((r.h / 2.0) / dy.abs());
+            }
+            Pt { x: from.x + dx * t, y: from.y + dy * t }
+        };
+        let p1 = trim(a, ca, cb);
+        let p2 = trim(b, cb, ca);
+        // perpendicular offset for parallel edges
+        let dx = p2.x - p1.x;
+        let dy = p2.y - p1.y;
+        let len = (dx * dx + dy * dy).sqrt().max(1.0);
+        let (ox, oy) = (-dy / len * offset, dx / len * offset);
+        return vec![
+            Pt { x: p1.x + ox, y: p1.y + oy },
+            Pt { x: p2.x + ox, y: p2.y + oy },
+        ];
+    }
+    // flowchart: leave/enter on the rank-axis sides when ranks differ,
+    // otherwise route around the cross axis.
+    let main_diff = if portrait { cb.y - ca.y } else { cb.x - ca.x };
+    let cross_diff = if portrait { cb.x - ca.x } else { cb.y - ca.y };
+    let same_rank = main_diff.abs() < 1.0;
+    if !same_rank {
+        let fwd = main_diff > 0.0;
+        let (p1, p2) = if portrait {
+            (
+                Pt { x: ca.x + offset, y: if fwd { a.y + a.h } else { a.y } },
+                Pt { x: cb.x + offset, y: if fwd { b.y } else { b.y + b.h } },
+            )
+        } else {
+            (
+                Pt { x: if fwd { a.x + a.w } else { a.x }, y: ca.y + offset },
+                Pt { x: if fwd { b.x } else { b.x + b.w }, y: cb.y + offset },
+            )
+        };
+        if cross_diff.abs() < 1.0 && offset.abs() < 0.5 && !e.folded {
+            return vec![p1, p2];
+        }
+        let jog = if e.folded { 26.0 } else { 0.0 };
+        if portrait {
+            let midy = (p1.y + p2.y) / 2.0 + jog;
+            simplify(vec![
+                p1,
+                Pt { x: p1.x, y: midy },
+                Pt { x: p2.x, y: midy },
+                p2,
+            ])
+        } else {
+            let midx = (p1.x + p2.x) / 2.0 + jog;
+            simplify(vec![
+                p1,
+                Pt { x: midx, y: p1.y },
+                Pt { x: midx, y: p2.y },
+                p2,
+            ])
+        }
+    } else {
+        // same rank: direct cross-axis link when the projections overlap,
+        // else route around the far side.
+        let overlap = if portrait {
+            a.x < b.x + b.w && b.x < a.x + a.w
+        } else {
+            a.y < b.y + b.h && b.y < a.y + a.h
+        };
+        let fwd = cross_diff > 0.0;
+        if overlap {
+            if portrait {
+                let x = ca.x.max(cb.x) + offset;
+                let (y1, y2) = if fwd { (a.y + a.h, b.y) } else { (a.y, b.y + b.h) };
+                // ranks equal in portrait means same row: link sideways
+                let (x1, x2) = if cb.x > ca.x {
+                    (a.x + a.w, b.x)
+                } else {
+                    (a.x, b.x + b.w)
+                };
+                let _ = (x, y1, y2);
+                return vec![
+                    Pt { x: x1, y: ca.y + offset },
+                    Pt { x: x2, y: cb.y + offset },
+                ];
+            }
+            let (y1, y2) = if fwd { (a.y + a.h, b.y) } else { (a.y, b.y + b.h) };
+            return vec![
+                Pt { x: ca.x + offset, y: y1 },
+                Pt { x: cb.x + offset, y: y2 },
+            ];
+        }
+        // around the right (landscape) / bottom (portrait) side
+        if portrait {
+            let chany = (a.y + a.h).max(b.y + b.h) + 30.0 + offset.abs();
+            simplify(vec![
+                Pt { x: ca.x, y: a.y + a.h },
+                Pt { x: ca.x, y: chany },
+                Pt { x: cb.x, y: chany },
+                Pt { x: cb.x, y: b.y + b.h },
+            ])
+        } else {
+            let chanx = (a.x + a.w).max(b.x + b.w) + 30.0 + offset.abs();
+            simplify(vec![
+                Pt { x: a.x + a.w, y: ca.y },
+                Pt { x: chanx, y: ca.y },
+                Pt { x: chanx, y: cb.y },
+                Pt { x: b.x + b.w, y: cb.y },
+            ])
+        }
+    }
+}
+
+fn route_all(d: &Diagram, lay: &Layout) -> Vec<Vec<Pt>> {
+    let mut routes: Vec<Vec<Pt>> = Vec::new();
+    for (i, e) in d.edges.iter().enumerate() {
+        // parallel index among edges sharing the same unordered pair
+        let mut total = 0usize;
+        let mut k = 0usize;
+        for (j, o) in d.edges.iter().enumerate() {
+            let same = (o.from == e.from && o.to == e.to)
+                || (o.from == e.to && o.to == e.from);
+            if same {
+                if j < i {
+                    k += 1;
+                }
+                total += 1;
+            }
+        }
+        let offset = if total > 1 {
+            (k as f64 - (total as f64 - 1.0) / 2.0) * 24.0
+        } else {
+            0.0
+        };
+        routes.push(route(d, lay, e, offset));
+    }
+    routes
+}
+
+fn path_midpoint(pts: &Vec<Pt>) -> Pt {
+    let mut total = 0.0;
+    for w in pts.windows(2) {
+        total += ((w[1].x - w[0].x).powi(2) + (w[1].y - w[0].y).powi(2)).sqrt();
+    }
+    let mut want = total / 2.0;
+    for w in pts.windows(2) {
+        let seg = ((w[1].x - w[0].x).powi(2) + (w[1].y - w[0].y).powi(2)).sqrt();
+        if want <= seg && seg > 0.0 {
+            let t = want / seg;
+            return Pt {
+                x: w[0].x + (w[1].x - w[0].x) * t,
+                y: w[0].y + (w[1].y - w[0].y) * t,
+            };
+        }
+        want -= seg;
+    }
+    *pts.last().unwrap_or(&Pt { x: 0.0, y: 0.0 })
+}
+
+// ---------- theme ----------
+
+#[derive(Clone)]
+struct Theme {
+    bg: String,
+    node: String,
+    border: String,
+    text: String,
+    muted: String,
+    edge: String,
+    group: String,
+    label_bg: String,
+    accent: String,
+}
+
+fn theme_light() -> Theme {
+    Theme {
+        bg: "#ffffff".to_string(),
+        node: "#ffffff".to_string(),
+        border: "#7d94ad".to_string(),
+        text: "#1c2733".to_string(),
+        muted: "#6b7a89".to_string(),
+        edge: "#5b7fa6".to_string(),
+        group: "#eef3f9".to_string(),
+        label_bg: "#ffffff".to_string(),
+        accent: "#2f4b7c".to_string(),
+    }
+}
+fn theme_dark() -> Theme {
+    Theme {
+        bg: "#141a22".to_string(),
+        node: "#1d2632".to_string(),
+        border: "#4a5f78".to_string(),
+        text: "#e6edf5".to_string(),
+        muted: "#93a5b8".to_string(),
+        edge: "#8fb0d4".to_string(),
+        group: "#1a232f".to_string(),
+        label_bg: "#141a22".to_string(),
+        accent: "#8fb0d4".to_string(),
+    }
+}
+
+fn theme_from_file(path: &str) -> Result<Theme, String> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("error: cannot read theme file {}: {}", path, e))?;
+    let mut th = theme_light();
+    for raw in text.lines() {
+        let line = raw.trim().trim_matches(|c| c == '{' || c == '}' || c == ',');
+        if line.is_empty() || line.starts_with("//") {
+            continue;
+        }
+        let mut value = String::new();
+        for word in line.split(|c: char| {
+            c == ' ' || c == '\t' || c == '"' || c == '\'' || c == ':' || c == '=' || c == ','
+        }) {
+            if valid_color(word) && word.starts_with('#') {
+                value = lower(word);
+            }
+        }
+        if value.is_empty() {
+            continue;
+        }
+        let key = lower(line);
+        if key.contains("background") || key.starts_with("bg") {
+            th.bg = value.clone();
+            th.label_bg = value;
+        } else if key.contains("label") {
+            th.label_bg = value;
+        } else if key.contains("node") || key.contains("box") {
+            th.node = value;
+        } else if key.contains("border") {
+            th.border = value;
+        } else if key.contains("muted") {
+            th.muted = value;
+        } else if key.contains("edge") || key.contains("line") {
+            th.edge = value;
+        } else if key.contains("group") {
+            th.group = value;
+        } else if key.contains("accent") {
+            th.accent = value;
+        } else if key.contains("text") {
+            th.text = value;
+        }
+    }
+    Ok(th)
+}
+
+// ---------- render ----------
+
+fn dash_attr(style: &str) -> &'static str {
+    match style {
+        "dashed" => " stroke-dasharray=\"7 5\"",
+        "dotted" => " stroke-dasharray=\"2.5 4\"",
+        _ => "",
+    }
+}
+
+fn text_block(
+    o: &mut String,
+    lines: &Vec<String>,
+    cx: f64,
+    cy: f64,
+    fs: f64,
+    fill: &str,
+    anchor: &str,
+    bold: bool,
+) {
+    let line_h = fs * 1.25;
+    let total = lines.len() as f64 * line_h;
+    let mut y = cy - total / 2.0 + fs * 0.82;
+    for line in lines {
+        if !line.is_empty() {
+            o.push_str(&format!(
+                "<text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{}\" text-anchor=\"{}\"{}>{}</text>",
+                fmt(cx),
+                fmt(y),
+                fmt(fs),
+                esc(fill),
+                anchor,
+                if bold { " font-weight=\"bold\"" } else { "" },
+                esc(line)
+            ));
+        }
+        y += line_h;
+    }
+}
+
+fn shape_svg(
+    o: &mut String,
+    shape: &str,
+    r: &Rect,
+    fill: &str,
+    stroke: &str,
+    style: &str,
+) {
+    let dash = dash_attr(style);
+    let sw = "1.6";
+    let cx = r.x + r.w / 2.0;
+    let cy = r.y + r.h / 2.0;
+    match shape {
+        "none" | "textbox" => {}
+        "roundedbox" => o.push_str(&format!(
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"12\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+            fmt(r.x), fmt(r.y), fmt(r.w), fmt(r.h), esc(fill), esc(stroke), sw, dash
+        )),
+        "circle" => o.push_str(&format!(
+            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+            fmt(cx), fmt(cy), fmt(r.w.min(r.h) / 2.0), esc(fill), esc(stroke), sw, dash
+        )),
+        "ellipse" => o.push_str(&format!(
+            "<ellipse cx=\"{}\" cy=\"{}\" rx=\"{}\" ry=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+            fmt(cx), fmt(cy), fmt(r.w / 2.0), fmt(r.h / 2.0), esc(fill), esc(stroke), sw, dash
+        )),
+        "diamond" => o.push_str(&format!(
+            "<polygon points=\"{},{} {},{} {},{} {},{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+            fmt(cx), fmt(r.y), fmt(r.x + r.w), fmt(cy), fmt(cx), fmt(r.y + r.h), fmt(r.x), fmt(cy),
+            esc(fill), esc(stroke), sw, dash
+        )),
+        "minidiamond" => o.push_str(&format!(
+            "<polygon points=\"{},{} {},{} {},{} {},{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+            fmt(r.x + 13.0), fmt(cy - 11.0), fmt(r.x + 24.0), fmt(cy), fmt(r.x + 13.0),
+            fmt(cy + 11.0), fmt(r.x + 2.0), fmt(cy), esc(fill), esc(stroke), sw, dash
+        )),
+        "beginpoint" => o.push_str(&format!(
+            "<circle cx=\"{}\" cy=\"{}\" r=\"9\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\" />",
+            fmt(r.x + 13.0), fmt(cy), esc(stroke), esc(stroke), sw
+        )),
+        "endpoint" => {
+            o.push_str(&format!(
+                "<circle cx=\"{}\" cy=\"{}\" r=\"11\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\" />",
+                fmt(r.x + 14.0), fmt(cy), esc(fill), esc(stroke), sw
+            ));
+            o.push_str(&format!(
+                "<circle cx=\"{}\" cy=\"{}\" r=\"6\" fill=\"{}\" />",
+                fmt(r.x + 14.0), fmt(cy), esc(stroke)
+            ));
+        }
+        "dots" => {
+            for k in 0..3 {
+                o.push_str(&format!(
+                    "<circle cx=\"{}\" cy=\"{}\" r=\"3.2\" fill=\"{}\" />",
+                    fmt(r.x + 6.0 + k as f64 * 10.0), fmt(cy), esc(stroke)
+                ));
+            }
+        }
+        "note" => {
+            let fold = 14.0;
+            o.push_str(&format!(
+                "<polygon points=\"{},{} {},{} {},{} {},{} {},{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+                fmt(r.x), fmt(r.y), fmt(r.x + r.w - fold), fmt(r.y), fmt(r.x + r.w),
+                fmt(r.y + fold), fmt(r.x + r.w), fmt(r.y + r.h), fmt(r.x), fmt(r.y + r.h),
+                esc(fill), esc(stroke), sw, dash
+            ));
+            o.push_str(&format!(
+                "<polyline points=\"{},{} {},{} {},{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" />",
+                fmt(r.x + r.w - fold), fmt(r.y), fmt(r.x + r.w - fold), fmt(r.y + fold),
+                fmt(r.x + r.w), fmt(r.y + fold), esc(stroke), sw
+            ));
+        }
+        "mail" => {
+            o.push_str(&format!(
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"4\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+                fmt(r.x), fmt(r.y), fmt(r.w), fmt(r.h), esc(fill), esc(stroke), sw, dash
+            ));
+            o.push_str(&format!(
+                "<polyline points=\"{},{} {},{} {},{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" />",
+                fmt(r.x), fmt(r.y + 2.0), fmt(cx), fmt(r.y + r.h * 0.42), fmt(r.x + r.w),
+                fmt(r.y + 2.0), esc(stroke), sw
+            ));
+        }
+        "cloud" => {
+            // bumpy cloud outline from arcs across the top, flat-ish bottom
+            let (x, y, w, h) = (r.x, r.y, r.w, r.h);
+            o.push_str(&format!(
+                "<path d=\"M {} {} a {} {} 0 0 1 {} {} a {} {} 0 0 1 {} {} a {} {} 0 0 1 {} {} L {} {} a {} {} 0 0 1 {} {} Z\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+                fmt(x + w * 0.18), fmt(y + h * 0.78),
+                fmt(w * 0.16), fmt(h * 0.30), fmt(w * 0.10), fmt(-h * 0.42),
+                fmt(w * 0.20), fmt(h * 0.42), fmt(w * 0.34), fmt(-h * 0.18),
+                fmt(w * 0.18), fmt(h * 0.34), fmt(w * 0.20), fmt(h * 0.30),
+                fmt(x + w * 0.82), fmt(y + h * 0.78),
+                fmt(w * 0.16), fmt(h * 0.22), fmt(-w * 0.64), fmt(0.0),
+                esc(fill), esc(stroke), sw, dash
+            ));
+        }
+        "actor" => {
+            // stick figure above the label
+            let head_r = 9.0;
+            let head_cy = r.y + 13.0;
+            let neck = head_cy + head_r;
+            let hip = neck + 16.0;
+            o.push_str(&format!(
+                "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\" />",
+                fmt(cx), fmt(head_cy), fmt(head_r), esc(fill), esc(stroke), sw
+            ));
+            o.push_str(&format!(
+                "<path d=\"M {} {} L {} {} M {} {} L {} {} M {} {} L {} {} M {} {} L {} {}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" stroke-linecap=\"round\" />",
+                fmt(cx), fmt(neck), fmt(cx), fmt(hip),
+                fmt(cx - 13.0), fmt(neck + 7.0), fmt(cx + 13.0), fmt(neck + 7.0),
+                fmt(cx), fmt(hip), fmt(cx - 11.0), fmt(hip + 15.0),
+                fmt(cx), fmt(hip), fmt(cx + 11.0), fmt(hip + 15.0),
+                esc(stroke), sw
+            ));
+        }
+        _ => {
+            // box / square
+            let rx = if style == "rounded" { 12.0 } else { 4.0 };
+            o.push_str(&format!(
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{} />",
+                fmt(r.x), fmt(r.y), fmt(r.w), fmt(r.h), fmt(rx), esc(fill), esc(stroke), sw, dash
+            ));
+        }
+    }
+}
+
+fn head_svg(o: &mut String, kind: &str, tip: Pt, dirx: f64, diry: f64, color: &str) {
+    let len = (dirx * dirx + diry * diry).sqrt().max(0.001);
+    let (ux, uy) = (dirx / len, diry / len);
+    let (px, py) = (-uy, ux);
+    match kind {
+        "dot" => o.push_str(&format!(
+            "<circle cx=\"{}\" cy=\"{}\" r=\"4.2\" fill=\"{}\" />",
+            fmt(tip.x - ux * 4.0), fmt(tip.y - uy * 4.0), esc(color)
+        )),
+        "curve" => o.push_str(&format!(
+            "<path d=\"M {} {} Q {} {} {} {}\" fill=\"none\" stroke=\"{}\" stroke-width=\"1.8\" />",
+            fmt(tip.x - ux * 13.0 + px * 7.0), fmt(tip.y - uy * 13.0 + py * 7.0),
+            fmt(tip.x - ux * 4.0), fmt(tip.y - uy * 4.0),
+            fmt(tip.x - ux * 13.0 - px * 7.0), fmt(tip.y - uy * 13.0 - py * 7.0),
+            esc(color)
+        )),
+        "normal" => o.push_str(&format!(
+            "<polygon points=\"{},{} {},{} {},{}\" fill=\"{}\" />",
+            fmt(tip.x), fmt(tip.y),
+            fmt(tip.x - ux * 11.0 + px * 5.0), fmt(tip.y - uy * 11.0 + py * 5.0),
+            fmt(tip.x - ux * 11.0 - px * 5.0), fmt(tip.y - uy * 11.0 - py * 5.0),
+            esc(color)
+        )),
+        _ => {}
+    }
+}
+
+fn render(d: &Diagram, lay: &Layout, routes: &Vec<Vec<Pt>>, th: &Theme, bg: &str) -> String {
+    // expand canvas for edge-label pills so nothing is cropped (#163)
+    let mut min_x = lay.min_x;
+    let mut min_y = lay.min_y;
+    let mut max_x = lay.min_x + lay.width;
+    let mut max_y = lay.min_y + lay.height;
+    for (i, e) in d.edges.iter().enumerate() {
+        for p in &routes[i] {
+            min_x = min_x.min(p.x - 8.0);
+            min_y = min_y.min(p.y - 8.0);
+            max_x = max_x.max(p.x + 8.0);
+            max_y = max_y.max(p.y + 8.0);
+        }
+        if !e.label.is_empty() {
+            let fs = if e.fontsize > 0.0 { e.fontsize } else { d.default_fontsize - 1.0 };
+            let mid = path_midpoint(&routes[i]);
+            let w = e
+                .label
+                .split('\n')
+                .map(|l| text_w(l, fs))
+                .fold(0.0f64, f64::max)
+                + 16.0;
+            min_x = min_x.min(mid.x - w / 2.0 - 4.0);
+            max_x = max_x.max(mid.x + w / 2.0 + 4.0);
+            min_y = min_y.min(mid.y - 16.0);
+            max_y = max_y.max(mid.y + 16.0);
+        }
+    }
+    let width = max_x - min_x;
+    let height = max_y - min_y;
+    let mut o = String::new();
+    o.push_str(&format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" viewBox=\"{} {} {} {}\" font-family=\"'Segoe UI','Noto Sans','DejaVu Sans',sans-serif\" role=\"img\">\n",
+        fmt(width), fmt(height), fmt(min_x), fmt(min_y), fmt(width), fmt(height)
+    ));
+    o.push_str(&format!(
+        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" />\n",
+        fmt(min_x), fmt(min_y), fmt(width), fmt(height), esc(bg)
+    ));
+
+    // groups (parents first so nested groups paint above)
+    let mut gorder: Vec<usize> = (0..d.groups.len()).collect();
+    gorder.sort_by_key(|&g| {
+        let mut dep = 0usize;
+        let mut cur = d.groups[g].parent;
+        while cur >= 0 && dep < 64 {
+            dep += 1;
+            cur = d.groups[cur as usize].parent;
+        }
+        dep
+    });
+    for &gi in &gorder {
+        let g = &d.groups[gi];
+        let r = &lay.group_rects[gi];
+        if r.w <= 0.0 || g.shape == "none" {
+            continue;
+        }
+        let fill = if !g.color.is_empty() {
+            g.color.clone()
+        } else if !d.default_group_color.is_empty() {
+            d.default_group_color.clone()
+        } else {
+            th.group.clone()
+        };
+        let stroke = if d.default_linecolor.is_empty() {
+            th.border.clone()
+        } else {
+            d.default_linecolor.clone()
+        };
+        if !g.href.is_empty() {
+            o.push_str(&format!("<a href=\"{}\">", esc(&g.href)));
+        }
+        if g.shape == "line" {
+            o.push_str(&format!(
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"10\" fill=\"none\" stroke=\"{}\" stroke-width=\"1.6\"{} />",
+                fmt(r.x), fmt(r.y), fmt(r.w), fmt(r.h), esc(&stroke), dash_attr(&g.style)
+            ));
+        } else {
+            let rx = if g.shape == "box" { 4.0 } else { 14.0 };
+            o.push_str(&format!(
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"1.6\"{} />",
+                fmt(r.x), fmt(r.y), fmt(r.w), fmt(r.h), fmt(rx), esc(&fill), esc(&stroke),
+                dash_attr(&g.style)
+            ));
+        }
+        if !g.label.is_empty() {
+            let tc = if !g.textcolor.is_empty() {
+                g.textcolor.clone()
+            } else if !d.default_textcolor.is_empty() {
+                d.default_textcolor.clone()
+            } else {
+                th.text.clone()
+            };
+            // title sits inside the reserved top strip, clear of the border
+            o.push_str(&format!(
+                "<text x=\"{}\" y=\"{}\" font-size=\"{}\" font-weight=\"bold\" fill=\"{}\" text-anchor=\"middle\">{}</text>",
+                fmt(r.x + r.w / 2.0),
+                fmt(r.y + 19.0),
+                fmt(d.default_fontsize),
+                esc(&tc),
+                esc(&g.label)
+            ));
+        }
+        if !g.href.is_empty() {
+            o.push_str("</a>");
+        }
+        o.push('\n');
+    }
+
+    // edges
+    for (i, e) in d.edges.iter().enumerate() {
+        let pts = &routes[i];
+        if pts.len() < 2 {
+            continue;
+        }
+        let color = if !e.color.is_empty() {
+            e.color.clone()
+        } else if !d.default_linecolor.is_empty() {
+            d.default_linecolor.clone()
+        } else {
+            th.edge.clone()
+        };
+        let (mut hf, mut ht) = (e.head_from.clone(), e.head_to.clone());
+        match e.dir.as_str() {
+            "forward" => {
+                hf = "none".to_string();
+                if ht == "none" {
+                    ht = "normal".to_string();
+                }
+            }
+            "back" => {
+                ht = "none".to_string();
+                if hf == "none" {
+                    hf = "normal".to_string();
+                }
+            }
+            "both" => {
+                if hf == "none" {
+                    hf = "normal".to_string();
+                }
+                if ht == "none" {
+                    ht = "normal".to_string();
+                }
+            }
+            "none" => {
+                hf = "none".to_string();
+                ht = "none".to_string();
+            }
+            _ => {}
+        }
+        if !e.href.is_empty() {
+            o.push_str(&format!("<a href=\"{}\">", esc(&e.href)));
+        }
+        let mut dstr = format!("M {} {}", fmt(pts[0].x), fmt(pts[0].y));
+        for p in &pts[1..] {
+            dstr.push_str(&format!(" L {} {}", fmt(p.x), fmt(p.y)));
+        }
+        o.push_str(&format!(
+            "<path d=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" stroke-linejoin=\"round\" stroke-linecap=\"round\"{} />",
+            dstr,
+            esc(&color),
+            if e.thick { "2.8" } else { "1.7" },
+            dash_attr(&e.style)
+        ));
+        let last = pts[pts.len() - 1];
+        let prev = pts[pts.len() - 2];
+        head_svg(&mut o, &ht, last, last.x - prev.x, last.y - prev.y, &color);
+        let first = pts[0];
+        let second = pts[1];
+        head_svg(&mut o, &hf, first, first.x - second.x, first.y - second.y, &color);
+        if !e.href.is_empty() {
+            o.push_str("</a>");
+        }
+        o.push('\n');
+    }
+
+    // nodes
+    for (i, node) in d.nodes.iter().enumerate() {
+        let r = &lay.rects[i];
+        let shape = node_shape(d, node);
+        let fill = if !node.color.is_empty() {
+            node.color.clone()
+        } else if !d.default_node_color.is_empty() {
+            d.default_node_color.clone()
+        } else {
+            th.node.clone()
+        };
+        let stroke = if d.default_linecolor.is_empty() {
+            th.border.clone()
+        } else {
+            d.default_linecolor.clone()
+        };
+        let tc = if !node.textcolor.is_empty() {
+            node.textcolor.clone()
+        } else if !d.default_textcolor.is_empty() {
+            d.default_textcolor.clone()
+        } else {
+            th.text.clone()
+        };
+        let fs = node_fontsize(d, node);
+        if !node.href.is_empty() {
+            o.push_str(&format!("<a href=\"{}\">", esc(&node.href)));
+        }
+        o.push_str(&format!("<title>{}</title>", esc(&node.label)));
+        shape_svg(&mut o, &shape, r, &fill, &stroke, &node.style);
+        let lines = &lay.lines[i];
+        if side_label_shape(&shape) {
+            text_block(&mut o, lines, r.x + 34.0, r.y + r.h / 2.0, fs, &tc, "start", false);
+        } else if shape == "actor" {
+            let label_h = lines.len() as f64 * fs * 1.25;
+            text_block(
+                &mut o,
+                lines,
+                r.x + r.w / 2.0,
+                r.y + r.h - label_h / 2.0 - 4.0,
+                fs,
+                &tc,
+                "middle",
+                false,
+            );
+        } else if shape == "mail" {
+            text_block(
+                &mut o,
+                lines,
+                r.x + r.w / 2.0,
+                r.y + r.h * 0.68,
+                fs,
+                &tc,
+                "middle",
+                false,
+            );
+        } else {
+            text_block(
+                &mut o,
+                lines,
+                r.x + r.w / 2.0,
+                r.y + r.h / 2.0,
+                fs,
+                &tc,
+                "middle",
+                false,
+            );
+        }
+        if node.numbered {
+            o.push_str(&format!(
+                "<circle cx=\"{}\" cy=\"{}\" r=\"10\" fill=\"{}\" />",
+                fmt(r.x + 2.0), fmt(r.y + 2.0), esc(&th.accent)
+            ));
+            o.push_str(&format!(
+                "<text x=\"{}\" y=\"{}\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\">{}</text>",
+                fmt(r.x + 2.0),
+                fmt(r.y + 6.0),
+                node.order + 1
+            ));
+        }
+        if !node.href.is_empty() {
+            o.push_str("</a>");
+        }
+        o.push('\n');
+    }
+
+    // edge labels last, on fully opaque pills (lines never show through)
+    for (i, e) in d.edges.iter().enumerate() {
+        if e.label.is_empty() {
+            continue;
+        }
+        let fs = if e.fontsize > 0.0 {
+            e.fontsize
+        } else {
+            (d.default_fontsize - 1.0).max(9.0)
+        };
+        let lines: Vec<String> = wrap_label(&e.label, fs, 104.0);
+        let tw = lines.iter().map(|l| text_w(l, fs)).fold(0.0f64, f64::max);
+        let pw = tw + 16.0;
+        let ph = lines.len() as f64 * fs * 1.25 + 8.0;
+        let mid = path_midpoint(&routes[i]);
+        let tc = if !e.textcolor.is_empty() {
+            e.textcolor.clone()
+        } else if !d.default_textcolor.is_empty() {
+            d.default_textcolor.clone()
+        } else {
+            th.text.clone()
+        };
+        if !e.href.is_empty() {
+            o.push_str(&format!("<a href=\"{}\">", esc(&e.href)));
+        }
+        o.push_str(&format!(
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"1\" />",
+            fmt(mid.x - pw / 2.0),
+            fmt(mid.y - ph / 2.0),
+            fmt(pw),
+            fmt(ph),
+            fmt(ph / 2.0),
+            esc(&th.label_bg),
+            esc(&th.border)
+        ));
+        text_block(&mut o, &lines, mid.x, mid.y, fs, &tc, "middle", false);
+        if !e.href.is_empty() {
+            o.push_str("</a>");
+        }
+        o.push('\n');
+    }
+    o.push_str("</svg>\n");
+    o
+}
+
+// ---------- check / CLI ----------
+
+fn check_json(d: &Diagram, lay: &Layout, routes: &Vec<Vec<Pt>>) -> String {
+    let mut overlaps = 0usize;
+    for i in 0..lay.rects.len() {
+        for j in (i + 1)..lay.rects.len() {
+            let a = &lay.rects[i];
+            let b = &lay.rects[j];
+            if a.x < b.x + b.w - 0.5
+                && b.x < a.x + a.w - 0.5
+                && a.y < b.y + b.h - 0.5
+                && b.y < a.y + a.h - 0.5
+            {
+                overlaps += 1;
+            }
+        }
+    }
+    let mut clipped = 0usize;
+    for (i, node) in d.nodes.iter().enumerate() {
+        let fs = node_fontsize(d, node);
+        let shape = node_shape(d, node);
+        let avail = if side_label_shape(&shape) {
+            lay.rects[i].w - 40.0
+        } else {
+            lay.rects[i].w - 14.0
+        };
+        for line in &lay.lines[i] {
+            if text_w(line, fs) > avail + 1.0 {
+                clipped += 1;
+            }
+        }
+    }
+    let _ = routes;
+    let warnings: Vec<String> = d
+        .warnings
+        .iter()
+        .map(|w| format!("\"{}\"", json_esc(w)))
+        .collect();
+    format!(
+        "{{\"ok\":true,\"format\":\"blockdiag\",\"nodes\":{},\"edges\":{},\"groups\":{},\"overlaps\":{},\"clipped_labels\":{},\"width\":{},\"height\":{},\"warnings\":[{}]}}",
+        d.nodes.len(),
+        d.edges.len(),
+        d.groups.len(),
+        overlaps,
+        clipped,
+        fmt(lay.width),
+        fmt(lay.height),
+        warnings.join(",")
+    )
+}
+
+fn read_input(path: &str) -> Result<String, String> {
+    let bytes = if path == "-" {
+        let mut buf = Vec::new();
+        std::io::stdin()
+            .read_to_end(&mut buf)
+            .map_err(|e| format!("error: cannot read stdin: {}", e))?;
+        buf
+    } else {
+        std::fs::read(path).map_err(|e| format!("error: cannot read {}: {}", path, e))?
+    };
+    if bytes.len() > 16 * 1024 * 1024 {
+        return Err("error: input too large (16 MiB limit)".to_string());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut input = String::new();
+    let mut output = String::new();
+    let mut theme_arg = String::new();
+    let mut background = String::new();
+    let mut check = false;
+    let mut i = 0usize;
+    while i < args.len() {
+        let a = args[i].clone();
+        let mut value = |i: &mut usize, name: &str| -> String {
+            if let Some(eq) = a.find('=') {
+                if a.starts_with("--") {
+                    return a[eq + 1..].to_string();
+                }
+            }
+            *i += 1;
+            if *i >= args.len() {
+                eprintln!("error: {} needs a value (try --help)", name);
+                std::process::exit(2);
+            }
+            args[*i].clone()
+        };
+        let flag = match a.find('=') {
+            Some(eq) if a.starts_with("--") => a[..eq].to_string(),
+            _ => a.clone(),
+        };
+        match flag.as_str() {
+            "-h" | "--help" => {
+                print!("{}", USAGE);
+                return;
+            }
+            "-v" | "--version" => {
+                println!("rattle-blockdiag {}", VERSION);
+                return;
+            }
+            "--check" => check = true,
+            "--dark" => theme_arg = "dark".to_string(),
+            "-o" | "--output" => output = value(&mut i, "-o"),
+            "--theme" => theme_arg = value(&mut i, "--theme"),
+            "--background" => background = value(&mut i, "--background"),
+            _ => {
+                if a.starts_with("-o") && a.len() > 2 {
+                    output = a[2..].to_string();
+                } else if a.starts_with('-') && a != "-" {
+                    eprintln!("error: unknown option '{}' (try --help)", a);
+                    std::process::exit(2);
+                } else if input.is_empty() {
+                    input = a.clone();
+                } else {
+                    eprintln!("error: unexpected extra argument '{}'", a);
+                    std::process::exit(2);
+                }
+            }
+        }
+        i += 1;
+    }
+    if input.is_empty() {
+        input = "-".to_string();
+    }
+    if lower(&output).ends_with(".png") {
+        eprintln!("error: PNG output is not in v0.1.0; write SVG and convert if needed");
+        std::process::exit(2);
+    }
+    if !background.is_empty() && !valid_color(&background) {
+        eprintln!("error: --background must be a #hex or CSS color name (got '{}')", background);
+        std::process::exit(2);
+    }
+    let src = match read_input(&input) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("{}", e);
+            std::process::exit(1);
+        }
+    };
+    if src.trim().is_empty() {
+        eprintln!("error: 1:1: empty input (expected blockdiag {{ ... }})");
+        std::process::exit(1);
+    }
+    let d = match parse(&src) {
+        Ok(d) => d,
+        Err(e) => {
+            if input == "-" {
+                eprintln!("error: {}:{}: {}", e.line, e.col, e.msg);
+            } else {
+                eprintln!("error: {}:{}:{}: {}", input, e.line, e.col, e.msg);
+            }
+            std::process::exit(1);
+        }
+    };
+    for w in &d.warnings {
+        eprintln!("{}", w);
+    }
+    let lay = layout(&d);
+    let routes = route_all(&d, &lay);
+    if check {
+        println!("{}", check_json(&d, &lay, &routes));
+        return;
+    }
+    let th = if theme_arg.is_empty() || lower(&theme_arg) == "light" {
+        theme_light()
+    } else if lower(&theme_arg) == "dark" {
+        theme_dark()
+    } else {
+        match theme_from_file(&theme_arg) {
+            Ok(t) => t,
+            Err(e) => {
+                eprintln!("{}", e);
+                std::process::exit(1);
+            }
+        }
+    };
+    let bg = if !background.is_empty() {
+        background.clone()
+    } else if !d.background.is_empty() {
+        d.background.clone()
+    } else {
+        th.bg.clone()
+    };
+    let mut th = th;
+    if !background.is_empty() {
+        th.label_bg = background.clone();
+    }
+    let svg = render(&d, &lay, &routes, &th, &bg);
+    if output.is_empty() || output == "-" {
+        let _ = std::io::stdout().write_all(svg.as_bytes());
+    } else if let Err(e) = std::fs::write(&output, &svg) {
+        eprintln!("error: cannot write {}: {}", output, e);
+        std::process::exit(1);
+    }
+}

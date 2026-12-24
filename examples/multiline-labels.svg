@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="462" height="126.8" viewBox="0 0 462 126.8" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="462" height="126.8" fill="#ffffff" />
+<path d="M 132.5 63.4 L 220.5 63.4" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="220.5,63.4 209.5,68.4 209.5,58.4" fill="#5b7fa6" />
+<title>First line
+Second line
+Third line</title><rect x="30" y="30" width="102.5" height="66.8" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="81.3" y="49.7" font-size="13" fill="#1c2733" text-anchor="middle">First line</text><text x="81.3" y="65.9" font-size="13" fill="#1c2733" text-anchor="middle">Second line</text><text x="81.3" y="82.2" font-size="13" fill="#1c2733" text-anchor="middle">Third line</text>
+<title>A much longer label that should wrap nicely inside the node box</title><rect x="220.5" y="30" width="211.5" height="66.8" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="326.3" y="49.7" font-size="13" fill="#1c2733" text-anchor="middle">A much longer label that</text><text x="326.3" y="65.9" font-size="13" fill="#1c2733" text-anchor="middle">should wrap nicely inside the</text><text x="326.3" y="82.2" font-size="13" fill="#1c2733" text-anchor="middle">node box</text>
+<rect x="154.4" y="44.4" width="44.3" height="38" rx="19" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="176.5" y="58.2" font-size="12" fill="#1c2733" text-anchor="middle">two</text><text x="176.5" y="73.2" font-size="12" fill="#1c2733" text-anchor="middle">lines</text>
+</svg>

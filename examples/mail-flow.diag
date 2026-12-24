@@ -1,0 +1,8 @@
+blockdiag {
+  Sender [shape = actor];
+  Inbox [shape = mail, label = "Inbox"];
+  Filter [shape = diamond, label = "Spam?"];
+  Trash [shape = note, label = "Trash"];
+  Sender -> Inbox -> Filter;
+  Filter -> Trash [label = "yes"];
+}

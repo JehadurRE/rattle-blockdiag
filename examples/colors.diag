@@ -1,0 +1,8 @@
+blockdiag {
+  default_node_color = "#fef9c3";
+  default_linecolor = "#7c3aed";
+  Red [color = "#fecaca", textcolor = "#7f1d1d"];
+  Green [color = lightgreen, textcolor = darkgreen];
+  Blue [color = "#bfdbfe"];
+  Red -> Green -> Blue;
+}

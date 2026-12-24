@@ -1,0 +1,9 @@
+blockdiag {
+  edge_layout = normal;
+  A -> B;
+  A -> C;
+  A -> D;
+  B -> E;
+  C -> E;
+  D -> E;
+}

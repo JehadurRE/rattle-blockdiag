@@ -1,0 +1,7 @@
+blockdiag {
+  # hash comment
+  // slash comment
+  /* block
+     comment */
+  A -> B; # trailing
+}

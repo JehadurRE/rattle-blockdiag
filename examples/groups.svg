@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="743.3" height="266.5" viewBox="0 0 743.3 266.5" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="743.3" height="266.5" fill="#ffffff" />
+<rect x="30" y="83.3" width="296" height="100" rx="14" fill="#eff6ff" stroke="#7d94ad" stroke-width="1.6" /><text x="178" y="102.3" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Frontend</text>
+<rect x="382" y="30" width="331.3" height="206.5" rx="14" fill="#f0fdf4" stroke="#7d94ad" stroke-width="1.6" /><text x="547.7" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Backend</text>
+<path d="M 134 146.3 L 222 146.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="222,146.3 211,151.3 211,141.3" fill="#5b7fa6" />
+<path d="M 496.4 146.3 L 540.4 146.3 L 540.4 97.1 L 584.4 97.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="584.4,97.1 573.4,102.1 573.4,92.1" fill="#5b7fa6" />
+<path d="M 496.4 146.3 L 545.1 146.3 L 545.1 195.4 L 593.9 195.4" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.5 4" /><polygon points="593.9,195.4 582.9,200.4 582.9,190.4" fill="#5b7fa6" />
+<path d="M 310 146.3 L 398 146.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="398,146.3 387,151.3 387,141.3" fill="#5b7fa6" />
+<title>Browser</title><rect x="46" y="125.3" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="90" y="148.8" font-size="13" fill="#1c2733" text-anchor="middle">Browser</text>
+<title>Web app</title><rect x="222" y="125.3" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="266" y="148.8" font-size="13" fill="#1c2733" text-anchor="middle">Web app</text>
+<title>API server</title><rect x="398" y="125.3" width="98.4" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="447.2" y="148.8" font-size="13" fill="#1c2733" text-anchor="middle">API server</text>
+<title>Database</title><ellipse cx="640.9" cy="97.1" rx="56.5" ry="25.1" fill="#fef3c7" stroke="#7d94ad" stroke-width="1.6" /><text x="640.9" y="99.7" font-size="13" fill="#1c2733" text-anchor="middle">Database</text>
+<title>Cache</title><ellipse cx="640.9" cy="195.4" rx="47" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="640.9" y="197.9" font-size="13" fill="#1c2733" text-anchor="middle">Cache</text>
+<rect x="149.6" y="134.8" width="56.8" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="178" y="148.6" font-size="12" fill="#1c2733" text-anchor="middle">HTTPS</text>
+<rect x="329.7" y="134.8" width="48.6" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="354" y="148.6" font-size="12" fill="#1c2733" text-anchor="middle">JSON</text>
+</svg>

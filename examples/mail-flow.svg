@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688.2" height="140.3" viewBox="0 0 688.2 140.3" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="688.2" height="140.3" fill="#ffffff" />
+<path d="M 102.4 70.1 L 190.4 70.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="190.4,70.1 179.4,75.1 179.4,65.1" fill="#5b7fa6" />
+<path d="M 278.4 70.1 L 366.4 70.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="366.4,70.1 355.4,75.1 355.4,65.1" fill="#5b7fa6" />
+<path d="M 482.2 70.1 L 570.2 70.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="570.2,70.1 559.2,75.1 559.2,65.1" fill="#5b7fa6" />
+<title>Sender</title><circle cx="66.2" cy="43" r="9" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><path d="M 66.2 52 L 66.2 68 M 53.2 59 L 79.2 59 M 66.2 68 L 55.2 83 M 66.2 68 L 77.2 83" fill="none" stroke="#7d94ad" stroke-width="1.6" stroke-linecap="round" /><text x="66.2" y="100.7" font-size="13" fill="#1c2733" text-anchor="middle">Sender</text>
+<title>Inbox</title><rect x="190.4" y="49.1" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><polyline points="190.4,51.1 234.4,66.8 278.4,51.1" fill="none" stroke="#7d94ad" stroke-width="1.6" /><text x="234.4" y="80.2" font-size="13" fill="#1c2733" text-anchor="middle">Inbox</text>
+<title>Spam?</title><polygon points="424.3,40 482.2,70.1 424.3,100.3 366.4,70.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="424.3" y="72.7" font-size="13" fill="#1c2733" text-anchor="middle">Spam?</text>
+<title>Trash</title><polygon points="570.2,49.1 644.2,49.1 658.2,63.1 658.2,91.1 570.2,91.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><polyline points="644.2,49.1 644.2,63.1 658.2,63.1" fill="none" stroke="#7d94ad" stroke-width="1.6" /><text x="614.2" y="72.7" font-size="13" fill="#1c2733" text-anchor="middle">Trash</text>
+<rect x="508.2" y="58.6" width="36.2" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="526.2" y="72.5" font-size="12" fill="#1c2733" text-anchor="middle">yes</text>
+</svg>

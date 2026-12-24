@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="342.7" height="318.5" viewBox="-18.7 0 342.7 318.5" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="-18.7" y="0" width="342.7" height="318.5" fill="#ffffff" />
+<path d="M 162 90.3 L 162 110.3 L 0 110.3 L 0 267.5 L 30 267.5" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="30,267.5 19,272.5 19,262.5" fill="#5b7fa6" />
+<path d="M 162 90.3 L 162 138.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="162,138.3 157,127.3 167,127.3" fill="#5b7fa6" />
+<path d="M 162 198.5 L 162 222.5 L 74 222.5 L 74 246.5" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="74,246.5 69,235.5 79,235.5" fill="#5b7fa6" />
+<path d="M 162 198.5 L 162 222.5 L 250 222.5 L 250 246.5" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="250,246.5 245,235.5 255,235.5" fill="#5b7fa6" />
+<title>Raining?</title><polygon points="162,30 226,60.1 162,90.3 98,60.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="162" y="62.7" font-size="13" fill="#1c2733" text-anchor="middle">Raining?</text>
+<title>Have umbrella?</title><polygon points="162,138.3 246.7,168.4 162,198.5 77.3,168.4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="162" y="170.9" font-size="13" fill="#1c2733" text-anchor="middle">Have umbrella?</text>
+<title>Walk</title><rect x="30" y="246.5" width="88" height="42" rx="12" fill="lightgreen" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="270" font-size="13" fill="#1c2733" text-anchor="middle">Walk</text>
+<title>Take bus</title><rect x="206" y="246.5" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="270" font-size="13" fill="#1c2733" text-anchor="middle">Take bus</text>
+<rect x="-14.7" y="101.4" width="29.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="0" y="115.2" font-size="12" fill="#1c2733" text-anchor="middle">no</text>
+<rect x="143.9" y="102.8" width="36.2" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="116.6" font-size="12" fill="#1c2733" text-anchor="middle">yes</text>
+<rect x="99.9" y="211" width="36.2" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="118" y="224.8" font-size="12" fill="#1c2733" text-anchor="middle">yes</text>
+<rect x="191.3" y="211" width="29.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="206" y="224.8" font-size="12" fill="#1c2733" text-anchor="middle">no</text>
+</svg>

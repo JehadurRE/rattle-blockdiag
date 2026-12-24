@@ -1,0 +1,3 @@
+blockdiag {
+  A [color = "#fecaca"] -> B [color = "#bbf7d0"] -> C [label = "edge label"];
+}

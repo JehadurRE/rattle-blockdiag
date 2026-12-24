@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="282" viewBox="0 0 500 282" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="500" height="282" fill="#ffffff" />
+<path d="M 250 72 L 250 120" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="250,120 245,109 255,109" fill="#5b7fa6" />
+<path d="M 250 72 L 250 96 L 74 96 L 74 120" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="74,120 69,109 79,109" fill="#5b7fa6" />
+<path d="M 250 72 L 250 96 L 426 96 L 426 120" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="426,120 421,109 431,109" fill="#5b7fa6" />
+<path d="M 250 162 L 250 186 L 74 186 L 74 210" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="74,210 69,199 79,199" fill="#5b7fa6" />
+<path d="M 250 162 L 250 210" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="250,210 245,199 255,199" fill="#5b7fa6" />
+<path d="M 426 162 L 426 210" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="426,210 421,199 431,199" fill="#5b7fa6" />
+<title>CEO</title><rect x="206" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">CEO</text>
+<title>Eng</title><rect x="206" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">Eng</text>
+<title>Sales</title><rect x="30" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">Sales</text>
+<title>Ops</title><rect x="382" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">Ops</text>
+<title>Frontend</title><rect x="30" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">Frontend</text>
+<title>Backend</title><rect x="206" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">Backend</text>
+<title>Support</title><rect x="382" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">Support</text>
+<rect x="208.3" y="84.5" width="83.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="250" y="98.3" font-size="12" fill="#1c2733" text-anchor="middle">Engineering</text>
+</svg>

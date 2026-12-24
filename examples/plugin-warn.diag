@@ -1,0 +1,4 @@
+blockdiag {
+  plugin attributes;
+  A -> B;
+}

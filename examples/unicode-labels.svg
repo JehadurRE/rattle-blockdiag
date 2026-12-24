@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528.6" height="102" viewBox="0 0 528.6 102" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="528.6" height="102" fill="#ffffff" />
+<path d="M 127.9 51 L 215.9 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="215.9,51 204.9,56 204.9,46" fill="#5b7fa6" />
+<path d="M 322.6 51 L 410.6 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="410.6,51 399.6,56 399.6,46" fill="#5b7fa6" />
+<title>ঢাকা (Dhaka)</title><rect x="30" y="30" width="97.9" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="78.9" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">ঢাকা (Dhaka)</text>
+<title>東京 (Tokyo)</title><rect x="215.9" y="30" width="106.7" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="269.2" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">東京 (Tokyo)</text>
+<title>München</title><rect x="410.6" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="454.6" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">München</text>
+</svg>

@@ -1,0 +1,4 @@
+blockdiag {
+  A [label = "a < b & c > d \"quoted\""];
+  A -> B [label = "<tag> & stuff"];
+}

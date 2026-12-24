@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="118" viewBox="0 0 500 118" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="500" height="118" fill="#ffffff" />
+<path d="M 118 51 L 206 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,51 195,56 195,46" fill="#5b7fa6" />
+<path d="M 294 51 L 382 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="382,51 371,56 371,46" fill="#5b7fa6" />
+<path d="M 118 51 L 138 51 L 138 102 L 490 102 L 490 51 L 470 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="470,51 481,46 481,56" fill="#5b7fa6" />
+<title>A</title><rect x="30" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="206" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<title>C</title><rect x="382" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">C</text>
+<rect x="283.1" y="90.5" width="61.8" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="314" y="104.3" font-size="12" fill="#1c2733" text-anchor="middle">shortcut</text>
+</svg>

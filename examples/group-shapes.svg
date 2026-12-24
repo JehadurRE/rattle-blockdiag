@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="708" height="160" viewBox="0 0 708 160" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="708" height="160" fill="#ffffff" />
+<rect x="30" y="30" width="296" height="100" rx="4" fill="#fff7ed" stroke="#7d94ad" stroke-width="1.6" /><text x="178" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Box group</text>
+<rect x="382" y="30" width="296" height="100" rx="10" fill="none" stroke="#7d94ad" stroke-width="1.6" /><text x="530" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Line group</text>
+<path d="M 134 93 L 222 93" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="222,93 211,98 211,88" fill="#5b7fa6" />
+<path d="M 486 93 L 574 93" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="574,93 563,98 563,88" fill="#5b7fa6" />
+<path d="M 310 93 L 398 93" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="398,93 387,98 387,88" fill="#5b7fa6" />
+<title>A</title><rect x="46" y="72" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="90" y="95.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="222" y="72" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="266" y="95.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<title>C</title><rect x="398" y="72" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="442" y="95.5" font-size="13" fill="#1c2733" text-anchor="middle">C</text>
+<title>D</title><rect x="574" y="72" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="618" y="95.5" font-size="13" fill="#1c2733" text-anchor="middle">D</text>
+</svg>

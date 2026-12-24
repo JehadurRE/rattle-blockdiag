@@ -1,0 +1,4 @@
+blockdiag {
+  A [shape = hexagon, label = "Hexagon?"];
+  A -> B;
+}

@@ -1,0 +1,10 @@
+blockdiag {
+  // A small CI pipeline
+  default_shape = roundedbox;
+  Code [label = "Write code", color = "#dbeafe"];
+  Test [label = "Run tests", color = "#fef3c7"];
+  Build [label = "Build binary", color = "#dcfce7"];
+  Ship [label = "Ship release", shape = cloud, color = "#e0e7ff"];
+  Code -> Test -> Build -> Ship;
+  Test -> Code [label = "fail", style = dashed, color = "#dc2626"];
+}

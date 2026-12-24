@@ -1,0 +1,6 @@
+blockdiag {
+  default_fontsize = 16;
+  Big [label = "Big text"];
+  Small [label = "Small text", fontsize = 10];
+  Big -> Small;
+}

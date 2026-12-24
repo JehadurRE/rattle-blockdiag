@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="318.7" height="148" viewBox="0 0 318.7 148" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="318.7" height="148" fill="#ffffff" />
+<path d="M 54.6 76 L 54.6 38 L 93.4 38 L 93.4 76" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="93.4,76 88.4,65 98.4,65" fill="#5b7fa6" />
+<path d="M 118 97 L 206 97" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,97 195,102 195,92" fill="#5b7fa6" />
+<title>Retry job</title><rect x="30" y="76" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="99.5" font-size="13" fill="#1c2733" text-anchor="middle">Retry job</text>
+<title>Done</title><circle cx="220" cy="97" r="11" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><circle cx="220" cy="97" r="6" fill="#7d94ad" /><text x="240" y="99.5" font-size="13" fill="#1c2733" text-anchor="start">Done</text>
+<rect x="50.5" y="26.5" width="47" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="74" y="40.3" font-size="12" fill="#1c2733" text-anchor="middle">again</text>
+<rect x="147.3" y="85.5" width="29.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="99.3" font-size="12" fill="#1c2733" text-anchor="middle">ok</text>
+</svg>

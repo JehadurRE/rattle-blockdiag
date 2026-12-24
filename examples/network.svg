@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="561.5" height="192" viewBox="0 0 561.5 192" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="561.5" height="192" fill="#ffffff" />
+<path d="M 141.2 96 L 229.2 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="229.2,96 218.2,101 218.2,91" fill="#5b7fa6" />
+<path d="M 355.5 96 L 399.5 96 L 399.5 51 L 443.5 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="443.5,51 432.5,56 432.5,46" fill="#5b7fa6" />
+<path d="M 355.5 96 L 399.5 96 L 399.5 141 L 443.5 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" /><polygon points="443.5,141 432.5,146 432.5,136" fill="#5b7fa6" />
+<title>Internet</title><path d="M 50 111.2 a 17.8 16.3 0 0 1 11.1 -22.8 a 22.2 22.8 0 0 1 37.8 -9.8 a 20 18.4 0 0 1 22.2 16.3 L 121.2 111.2 a 17.8 11.9 0 0 1 -71.2 0 Z" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="85.6" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Internet</text>
+<title>Firewall</title><polygon points="292.4,65.9 355.5,96 292.4,126.1 229.2,96" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="292.4" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Firewall</text>
+<title>DMZ</title><rect x="443.5" y="30" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="487.5" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">DMZ</text>
+<title>LAN</title><rect x="443.5" y="120" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="487.5" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">LAN</text>
+</svg>

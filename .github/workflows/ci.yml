@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-proved:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The rattleup release the sister projects used is no longer
+      # downloadable (404 on 24 Dec 2026). The rattle-tools "full"
+      # image ships rattle-build with the standard
+      # library proofs baked in, so --proved works offline.
+      - name: Build, test, check and verify --proved (toolchain image)
+        run: |
+          set -euo pipefail
+          docker run --rm --user root -e HOME=/tmp -v "$PWD:/src" -w /src \
+            --entrypoint sh ghcr.io/rattle-tools/rattle:full -c '
+              set -eu
+              command -v rattle-run
+              command -v python3 || { apt-get update -qq && apt-get install -y -qq python3; }
+              printf "#!/bin/sh\nfor a in \"\$@\"; do [ \"\$a\" = --build-only ] || set -- \"\$@\" \"\$a\"; shift; done\nexec rattle-build --unproved \"\$@\"\n" > /tmp/rattle-run-wrap
+              chmod +x /tmp/rattle-run-wrap
+              RATTLE_RUN=/tmp/rattle-run-wrap ./tests/run.sh
+              for f in examples/*.diag; do
+                ./build/rattle-blockdiag --check "$f" > /dev/null
+              done
+              ./build/rattle-blockdiag --check examples/large-45.diag
+              mkdir -p build && rattle-build --proved --release -o /src/build/rattle-blockdiag-proved src/main.rt
+              ./build/rattle-blockdiag-proved --version
+              printf "blockdiag { A -> B; }\n" | ./build/rattle-blockdiag-proved - | grep -q "<svg"
+              ls -la build/
+            '

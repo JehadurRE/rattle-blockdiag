@@ -1,0 +1,5 @@
+blockdiag {
+  Docs [label = "Documentation", href = "https://example.com/docs", color = "#dbeafe"];
+  Repo [label = "Repository", href = "https://example.com/repo"];
+  Docs -> Repo [label = "source", href = "https://example.com"];
+}

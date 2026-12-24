@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="573.1" height="192" viewBox="0 0 573.1 192" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="573.1" height="192" fill="#ffffff" />
+<path d="M 118 51 L 162 51 L 162 96 L 206 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,96 195,101 195,91" fill="#5b7fa6" />
+<path d="M 118 141 L 162 141 L 162 96 L 206 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,96 195,101 195,91" fill="#5b7fa6" />
+<path d="M 367.1 96 L 411.1 96 L 411.1 51 L 455.1 51" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="455.1,51 444.1,56 444.1,46" fill="#5b7fa6" />
+<path d="M 367.1 96 L 411.1 96 L 411.1 141 L 455.1 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="455.1,141 444.1,146 444.1,136" fill="#5b7fa6" />
+<title>Web1</title><rect x="30" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Web1</text>
+<title>Web2</title><rect x="30" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">Web2</text>
+<title>Load balancer</title><polygon points="286.6,65.9 367.1,96 286.6,126.1 206,96" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="286.6" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Load balancer</text>
+<title>App1</title><rect x="455.1" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="499.1" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">App1</text>
+<title>App2</title><rect x="455.1" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="499.1" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">App2</text>
+<rect x="131.8" y="62" width="60.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="75.8" font-size="12" fill="#1c2733" text-anchor="middle">balance</text>
+<rect x="131.8" y="107" width="60.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="120.8" font-size="12" fill="#1c2733" text-anchor="middle">balance</text>
+</svg>

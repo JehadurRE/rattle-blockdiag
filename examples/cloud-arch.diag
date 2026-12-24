@@ -1,0 +1,7 @@
+blockdiag {
+  Users [shape = actor, label = "Users"];
+  CDN [shape = cloud, label = "CDN"];
+  Origin [label = "Origin", shape = roundedbox];
+  Users -> CDN -> Origin;
+  Origin -> CDN [label = "fill", style = dashed];
+}

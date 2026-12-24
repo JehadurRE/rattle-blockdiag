@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="346.8" height="390.3" viewBox="0 0 346.8 390.3" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="346.8" height="390.3" fill="#ffffff" />
+<path d="M 173.4 72 L 173.4 120" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="173.4,120 168.4,109 178.4,109" fill="#5b7fa6" />
+<path d="M 173.4 180.3 L 173.4 204.3 L 81.3 204.3 L 81.3 228.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="81.3,228.3 76.3,217.3 86.3,217.3" fill="#5b7fa6" />
+<path d="M 161.4 180.3 L 161.4 204.3 L 256.7 204.3 L 256.7 228.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="256.7,228.3 251.7,217.3 261.7,217.3" fill="#5b7fa6" />
+<path d="M 268.7 228.3 L 268.7 208.3 L 57.4 208.3 L 57.4 150.1 L 99.4 150.1" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="99.4,150.1 88.4,155.1 88.4,145.1" fill="#5b7fa6" />
+<path d="M 81.3 270.3 L 81.3 294.3 L 173.4 294.3 L 173.4 318.3" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="173.4,318.3 168.4,307.3 178.4,307.3" fill="#5b7fa6" />
+<title>Start</title><circle cx="145.7" cy="51" r="9" fill="#7d94ad" stroke="#7d94ad" stroke-width="1.6" /><text x="166.7" y="53.5" font-size="13" fill="#1c2733" text-anchor="start">Start</text>
+<title>Valid input?</title><polygon points="173.4,120 247.5,150.1 173.4,180.3 99.4,150.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="173.4" y="152.7" font-size="13" fill="#1c2733" text-anchor="middle">Valid input?</text>
+<title>Save record</title><rect x="30" y="228.3" width="102.5" height="42" rx="12" fill="lightgreen" stroke="#7d94ad" stroke-width="1.6" /><text x="81.3" y="251.8" font-size="13" fill="#1c2733" text-anchor="middle">Save record</text>
+<title>Show error</title><polygon points="220.5,228.3 302.8,228.3 316.8,242.3 316.8,270.3 220.5,270.3" fill="#fee2e2" stroke="#7d94ad" stroke-width="1.6" /><polyline points="302.8,228.3 302.8,242.3 316.8,242.3" fill="none" stroke="#7d94ad" stroke-width="1.6" /><text x="268.7" y="251.8" font-size="13" fill="#1c2733" text-anchor="middle">Show error</text>
+<title>Done</title><circle cx="146.1" cy="339.3" r="11" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><circle cx="146.1" cy="339.3" r="6" fill="#7d94ad" /><text x="166.1" y="341.8" font-size="13" fill="#1c2733" text-anchor="start">Done</text>
+<rect x="109.3" y="192.8" width="36.2" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="127.3" y="206.6" font-size="12" fill="#1c2733" text-anchor="middle">yes</text>
+<rect x="194.3" y="192.8" width="29.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="209.1" y="206.6" font-size="12" fill="#1c2733" text-anchor="middle">no</text>
+</svg>

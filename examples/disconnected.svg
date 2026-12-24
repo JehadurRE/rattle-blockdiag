@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="324" height="282" viewBox="0 0 324 282" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="324" height="282" fill="#ffffff" />
+<path d="M 118 51 L 162 51 L 162 96 L 206 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,96 195,101 195,91" fill="#5b7fa6" />
+<path d="M 118 141 L 162 141 L 162 186 L 206 186" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,186 195,191 195,181" fill="#5b7fa6" />
+<title>A</title><rect x="30" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">A</text>
+<title>B</title><rect x="206" y="75" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">B</text>
+<title>C</title><rect x="30" y="120" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="143.5" font-size="13" fill="#1c2733" text-anchor="middle">C</text>
+<title>D</title><rect x="206" y="165" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="188.5" font-size="13" fill="#1c2733" text-anchor="middle">D</text>
+<title>E</title><rect x="30" y="210" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="233.5" font-size="13" fill="#1c2733" text-anchor="middle">E</text>
+</svg>

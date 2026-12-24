@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920.6" height="308" viewBox="0 0 920.6 308" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="920.6" height="308" fill="#ffffff" />
+<rect x="152.7" y="30" width="737.9" height="248" rx="14" fill="#f8fafc" stroke="#7d94ad" stroke-width="1.6" /><text x="521.6" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Platform</text>
+<rect x="168.7" y="72" width="301.7" height="190" rx="14" fill="#eff6ff" stroke="#7d94ad" stroke-width="1.6" /><text x="319.5" y="91" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Compute</text>
+<rect x="526.4" y="112.9" width="348.2" height="108.3" rx="14" fill="#fff7ed" stroke="#7d94ad" stroke-width="1.6" /><text x="700.5" y="131.9" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Storage</text>
+<path d="M 278.4 180 L 322.4 180 L 322.4 135 L 366.4 135" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="366.4,135 355.4,140 355.4,130" fill="#5b7fa6" />
+<path d="M 278.4 180 L 322.4 180 L 322.4 225 L 366.4 225" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="366.4,225 355.4,230 355.4,220" fill="#5b7fa6" />
+<path d="M 667.8 180 L 755.8 180" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" /><polygon points="755.8,180 744.8,185 744.8,175" fill="#5b7fa6" />
+<path d="M 454.4 135 L 498.4 135 L 498.4 180 L 542.4 180" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="542.4,180 531.4,185 531.4,175" fill="#5b7fa6" />
+<path d="M 454.4 225 L 498.4 225 L 498.4 180 L 542.4 180" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="542.4,180 531.4,185 531.4,175" fill="#5b7fa6" />
+<path d="M 96.7 180 L 184.7 180" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="184.7,180 173.7,185 173.7,175" fill="#5b7fa6" />
+<title>Worker 1</title><rect x="366.4" y="114" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="410.4" y="137.5" font-size="13" fill="#1c2733" text-anchor="middle">Worker 1</text>
+<title>Worker 2</title><rect x="366.4" y="204" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="410.4" y="227.5" font-size="13" fill="#1c2733" text-anchor="middle">Worker 2</text>
+<title>Job queue</title><rect x="184.7" y="159" width="93.7" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="231.5" y="182.5" font-size="13" fill="#1c2733" text-anchor="middle">Job queue</text>
+<title>Primary DB</title><ellipse cx="605.1" cy="180" rx="62.7" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="605.1" y="182.5" font-size="13" fill="#1c2733" text-anchor="middle">Primary DB</text>
+<title>Replica</title><ellipse cx="807.2" cy="180" rx="51.4" ry="25.1" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="807.2" y="182.5" font-size="13" fill="#1c2733" text-anchor="middle">Replica</text>
+<title>Client</title><circle cx="63.3" cy="152.9" r="9" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><path d="M 63.3 161.9 L 63.3 177.9 M 50.3 168.9 L 76.3 168.9 M 63.3 177.9 L 52.3 192.9 M 63.3 177.9 L 74.3 192.9" fill="none" stroke="#7d94ad" stroke-width="1.6" stroke-linecap="round" /><text x="63.3" y="210.5" font-size="13" fill="#1c2733" text-anchor="middle">Client</text>
+<rect x="678.8" y="168.5" width="65.9" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="711.8" y="182.3" font-size="12" fill="#1c2733" text-anchor="middle">replicate</text>
+<rect x="113.3" y="168.5" width="54.6" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="140.7" y="182.3" font-size="12" fill="#1c2733" text-anchor="middle">submit</text>
+</svg>

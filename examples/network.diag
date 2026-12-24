@@ -1,0 +1,8 @@
+blockdiag {
+  Internet [shape = cloud];
+  Firewall [shape = diamond, label = "Firewall"];
+  DMZ [label = "DMZ", shape = roundedbox];
+  LAN [label = "LAN", shape = roundedbox];
+  Internet -> Firewall -> DMZ;
+  Firewall -> LAN [style = dashed];
+}

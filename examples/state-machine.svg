@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="192" viewBox="0 0 500 192" font-family="'Segoe UI','Noto Sans','DejaVu Sans',sans-serif" role="img">
+<rect x="0" y="0" width="500" height="192" fill="#ffffff" />
+<path d="M 118 96 L 206 96" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="206,96 195,101 195,91" fill="#5b7fa6" />
+<path d="M 294 84 L 338 84 L 338 39 L 382 39" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="382,39 371,44 371,34" fill="#5b7fa6" />
+<path d="M 382 63 L 338 63 L 338 108 L 294 108" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="294,108 305,103 305,113" fill="#5b7fa6" />
+<path d="M 294 96 L 339.3 96 L 339.3 141 L 384.7 141" fill="none" stroke="#5b7fa6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" /><polygon points="384.7,141 373.7,146 373.7,136" fill="#5b7fa6" />
+<title>Idle</title><rect x="30" y="75" width="88" height="42" rx="12" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="74" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Idle</text>
+<title>Running</title><rect x="206" y="75" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="250" y="98.5" font-size="13" fill="#1c2733" text-anchor="middle">Running</text>
+<title>Paused</title><rect x="382" y="30" width="88" height="42" rx="4" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><text x="426" y="53.5" font-size="13" fill="#1c2733" text-anchor="middle">Paused</text>
+<title>Done</title><circle cx="398.7" cy="141" r="11" fill="#ffffff" stroke="#7d94ad" stroke-width="1.6" /><circle cx="398.7" cy="141" r="6" fill="#7d94ad" /><text x="418.7" y="143.5" font-size="13" fill="#1c2733" text-anchor="start">Done</text>
+<rect x="141.2" y="84.5" width="41.7" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="162" y="98.3" font-size="12" fill="#1c2733" text-anchor="middle">start</text>
+<rect x="313.2" y="50" width="49.6" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="338" y="63.8" font-size="12" fill="#1c2733" text-anchor="middle">pause</text>
+<rect x="309.4" y="74" width="57.3" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="338" y="87.8" font-size="12" fill="#1c2733" text-anchor="middle">resume</text>
+<rect x="315.1" y="107" width="48.4" height="23" rx="11.5" fill="#ffffff" stroke="#7d94ad" stroke-width="1" /><text x="339.3" y="120.8" font-size="12" fill="#1c2733" text-anchor="middle">finish</text>
+</svg>

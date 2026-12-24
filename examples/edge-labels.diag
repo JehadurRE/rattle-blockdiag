@@ -1,0 +1,6 @@
+blockdiag {
+  Client -> Server [label = "GET /index.html"];
+  Server -> Client [label = "200 OK", color = "#16a34a"];
+  Server -> DB [label = "SELECT * FROM pages", style = dashed];
+  DB [label = "Database", shape = ellipse];
+}

@@ -1,0 +1,5 @@
+blockdiag {
+  A -> B [hstyle = dot, label = "dot head"];
+  C -> D [hstyle = curve, label = "curve head"];
+  E -> F [label = "normal head"];
+}

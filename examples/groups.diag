@@ -1,0 +1,18 @@
+blockdiag {
+  group {
+    label = "Frontend";
+    color = "#eff6ff";
+    Browser -> App [label = "HTTPS"];
+    App [label = "Web app", shape = roundedbox];
+  }
+  group {
+    label = "Backend";
+    color = "#f0fdf4";
+    API [label = "API server"];
+    DB [label = "Database", shape = ellipse, color = "#fef3c7"];
+    Cache [label = "Cache", shape = ellipse];
+    API -> DB;
+    API -> Cache [style = dotted];
+  }
+  App -> API [label = "JSON"];
+}

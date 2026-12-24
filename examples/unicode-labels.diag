@@ -1,0 +1,6 @@
+blockdiag {
+  A [label = "ঢাকা (Dhaka)"];
+  B [label = "東京 (Tokyo)"];
+  C [label = "München"];
+  A -> B -> C;
+}

@@ -1,0 +1,14 @@
+blockdiag {
+  group {
+    label = "Box group";
+    shape = box;
+    color = "#fff7ed";
+    A -> B;
+  }
+  group {
+    label = "Line group";
+    shape = line;
+    C -> D;
+  }
+  B -> C;
+}

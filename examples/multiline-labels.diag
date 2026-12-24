@@ -1,0 +1,5 @@
+blockdiag {
+  A [label = "First line\nSecond line\nThird line", shape = roundedbox];
+  B [label = "A much longer label that should wrap nicely inside the node box"];
+  A -> B [label = "two\nlines"];
+}
