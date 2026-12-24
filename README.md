@@ -147,7 +147,7 @@ next to it in [`examples/`](examples/) (45 fixtures, all golden-tested).
 ## Benchmarks
 
 Median wall time over repeated stdin runs (process start + parse +
-layout + routing + write), `--proved --release` binary, 638,096 bytes,
+layout + routing + write), `--proved --release` binary, 667,144 bytes,
 measured 25 Dec 2026 on the build machine. Upstream blockdiag was not
 installed there, so that column is honestly "not measured".
 
@@ -163,7 +163,7 @@ Reproduce with `python3 benchmarks/run.py`. Layout quality on the
 ## Development
 
 ```sh
-./tests/run.sh   # 45 golden fixtures + CLI/theme/error/fuzz checks (72 tests)
+./tests/run.sh   # 45 golden fixtures + CLI/theme/error/fuzz checks (73 tests)
 ```
 
 The renderer is 100% Rattle in a single `src/main.rt`; shell/Python are

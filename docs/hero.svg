@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="400" viewBox="0 0 1152 400" font-family="'Segoe UI','Noto Sans',sans-serif">
-<rect width="1152" height="400" fill="#f4f6f9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1198" height="400" viewBox="0 0 1198 400" font-family="'Segoe UI','Noto Sans',sans-serif">
+<rect width="1198" height="400" fill="#f4f6f9"/>
 <text x="22" y="38" font-size="16" font-weight="bold" fill="#1c2733">rattle-blockdiag — blockdiag in, SVG out, zero dependencies</text>
-<rect x="22" y="56" width="430" height="322" rx="8" fill="#141a22"/>
-<text xml:space="preserve" x="36" y="80" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">blockdiag {</text>
-<text xml:space="preserve" x="36" y="97" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  group {</text>
-<text xml:space="preserve" x="36" y="114" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    label = &quot;Frontend&quot;;</text>
-<text xml:space="preserve" x="36" y="131" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    color = &quot;#eff6ff&quot;;</text>
-<text xml:space="preserve" x="36" y="148" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    Browser -&gt; App [label = &quot;HTTPS&quot;];</text>
-<text xml:space="preserve" x="36" y="165" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    App [label = &quot;Web app&quot;, shape = roundedbox];</text>
-<text xml:space="preserve" x="36" y="182" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  }</text>
-<text xml:space="preserve" x="36" y="199" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  group {</text>
-<text xml:space="preserve" x="36" y="216" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    label = &quot;Backend&quot;;</text>
-<text xml:space="preserve" x="36" y="233" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    color = &quot;#f0fdf4&quot;;</text>
-<text xml:space="preserve" x="36" y="250" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API [label = &quot;API server&quot;];</text>
-<text xml:space="preserve" x="36" y="267" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    DB [label = &quot;Database&quot;, shape = ellipse, color = &quot;#fef3c7&quot;];</text>
-<text xml:space="preserve" x="36" y="284" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    Cache [label = &quot;Cache&quot;, shape = ellipse];</text>
-<text xml:space="preserve" x="36" y="301" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API -&gt; DB;</text>
-<text xml:space="preserve" x="36" y="318" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API -&gt; Cache [style = dotted];</text>
-<text xml:space="preserve" x="36" y="335" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  }</text>
-<text xml:space="preserve" x="36" y="352" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  App -&gt; API [label = &quot;JSON&quot;];</text>
-<text xml:space="preserve" x="36" y="369" font-size="12.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">}</text>
-<g transform="translate(470,56) scale(0.8879)">
+<rect x="22" y="56" width="476" height="322" rx="8" fill="#141a22"/>
+<text xml:space="preserve" x="36" y="80" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">blockdiag {</text>
+<text xml:space="preserve" x="36" y="97" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  group {</text>
+<text xml:space="preserve" x="36" y="114" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    label = &quot;Frontend&quot;;</text>
+<text xml:space="preserve" x="36" y="131" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    color = &quot;#eff6ff&quot;;</text>
+<text xml:space="preserve" x="36" y="148" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    Browser -&gt; App [label = &quot;HTTPS&quot;];</text>
+<text xml:space="preserve" x="36" y="165" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    App [label = &quot;Web app&quot;, shape = roundedbox];</text>
+<text xml:space="preserve" x="36" y="182" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  }</text>
+<text xml:space="preserve" x="36" y="199" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  group {</text>
+<text xml:space="preserve" x="36" y="216" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    label = &quot;Backend&quot;;</text>
+<text xml:space="preserve" x="36" y="233" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    color = &quot;#f0fdf4&quot;;</text>
+<text xml:space="preserve" x="36" y="250" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API [label = &quot;API server&quot;];</text>
+<text xml:space="preserve" x="36" y="267" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    DB [label = &quot;Database&quot;, shape = ellipse, color = &quot;#fef3c7&quot;];</text>
+<text xml:space="preserve" x="36" y="284" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    Cache [label = &quot;Cache&quot;, shape = ellipse];</text>
+<text xml:space="preserve" x="36" y="301" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API -&gt; DB;</text>
+<text xml:space="preserve" x="36" y="318" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">    API -&gt; Cache [style = dotted];</text>
+<text xml:space="preserve" x="36" y="335" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  }</text>
+<text xml:space="preserve" x="36" y="352" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">  App -&gt; API [label = &quot;JSON&quot;];</text>
+<text xml:space="preserve" x="36" y="369" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">}</text>
+<g transform="translate(516,56) scale(0.8879)">
 <rect x="0" y="0" width="743.3" height="266.5" fill="#ffffff" />
 <rect x="30" y="83.3" width="296" height="100" rx="14" fill="#eff6ff" stroke="#7d94ad" stroke-width="1.6" /><text x="178" y="102.3" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Frontend</text>
 <rect x="382" y="30" width="331.3" height="206.5" rx="14" fill="#f0fdf4" stroke="#7d94ad" stroke-width="1.6" /><text x="547.7" y="49" font-size="13" font-weight="bold" fill="#1c2733" text-anchor="middle">Backend</text>

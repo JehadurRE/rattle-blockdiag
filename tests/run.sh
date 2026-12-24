@@ -70,6 +70,27 @@ else
     ok "--background garbage rejected"
 fi
 
+# dark-theme label contrast: explicit light fills keep their colour, so
+# labels on them must switch to dark text (hex and named colours, nodes
+# and group titles); dark fills keep light text.
+contrast_svg="$(printf '%s\n' 'blockdiag {' \
+    '  group { label = "Light group"; color = "#eff6ff"; A [label = "HexLight", color = "#dbeafe"]; }' \
+    '  B [label = "NamedLight", color = lightgreen];' \
+    '  C [label = "DarkFill", color = "#1e3a5f"];' \
+    '  A -> B -> C; }' | "$BIN" - --theme dark)"
+contrast_ok=1
+for label in HexLight NamedLight "Light group"; do
+    printf '%s' "$contrast_svg" | grep -q "fill=\"#111827\"[^>]*>$label<" || contrast_ok=0
+done
+printf '%s' "$contrast_svg" | grep -q 'fill="#e6edf5"[^>]*>DarkFill<' || contrast_ok=0
+# the README dark example must not wash out its light-filled nodes
+pipeline_dark="$("$BIN" examples/pipeline.diag --theme dark)"
+for label in "Write code" "Run tests" "Build binary" "Ship release"; do
+    printf '%s' "$pipeline_dark" | grep -q "fill=\"#111827\"[^>]*>$label<" || contrast_ok=0
+done
+[ "$contrast_ok" = 1 ] && ok "--theme dark label contrast on light fills" \
+    || bad "--theme dark label contrast on light fills"
+
 # determinism
 "$BIN" examples/nested-groups.diag -o /tmp/rb-a.svg
 "$BIN" examples/nested-groups.diag -o /tmp/rb-b.svg

@@ -24,7 +24,7 @@ never tag/release without JR).
   (--theme dark), and re-run tools/make-hero.py.
 - Never claim proved builds or benchmark numbers that were not
   measured. v0.1.0: --proved --release exit 0, 0 proof errors,
-  638,096-byte static-pie binary (25 Dec 2026); 72/72 tests;
+  667,144-byte static-pie binary (25 Dec 2026); 72/73 tests;
   benchmarks 1.23/1.57/2.57 ms medians (6/20/60 nodes), upstream
   blockdiag not measured.
 

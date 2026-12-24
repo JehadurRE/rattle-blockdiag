@@ -16,7 +16,11 @@ m = re.search(r'width="([\d.]+)" height="([\d.]+)"', erd)
 ew, eh = float(m.group(1)), float(m.group(2))
 inner = erd[erd.index(">") + 1 : erd.rindex("</svg>")]
 
-code_w, pad, title_h = 430, 22, 34
+pad, title_h = 22, 34
+# Size the code panel to the longest line so nothing clips: monospace
+# advance is ~0.602em; budget 7px/char at 11.5px font, plus padding.
+font_size = 11.5
+code_w = max(len(line) for line in excerpt) * 7 + 28
 erd_w = 660
 scale = erd_w / ew
 erd_h = eh * scale
@@ -35,7 +39,7 @@ out = [
 y = pad + title_h + 24
 for line in excerpt:
     out.append(
-        f'<text xml:space="preserve" x="{pad + 14}" y="{y}" font-size="12.5" '
+        f'<text xml:space="preserve" x="{pad + 14}" y="{y}" font-size="{font_size}" '
         f'font-family="ui-monospace,Menlo,Consolas,monospace" fill="#d7e3f2">'
         f"{html.escape(line)}</text>"
     )
